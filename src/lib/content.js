@@ -1,0 +1,52 @@
+const fallbackContent = {
+  home: {
+    title: "Explore beyond the ordinary",
+    description:
+      "Welcome to Nexus, the space-tech community at Manipal University Jaipur.",
+    items: ["Discover our club", "Explore missions", "Meet the team"],
+  },
+  about: {
+    title: "About Nexus",
+    description: "Learn about our club, community, and work in space technology.",
+    items: [],
+  },
+  missions: {
+    title: "Missions",
+    description: "Explore the projects and missions our members are working on.",
+    items: [],
+  },
+  events: {
+    title: "Events",
+    description: "Find workshops, talks, and upcoming club events.",
+    items: [],
+  },
+  team: {
+    title: "Team",
+    description: "Meet the people building and supporting the Nexus community.",
+    items: [],
+  },
+  contact: {
+    title: "Contact",
+    description: "Get in touch with the Nexus Space-Tech Club.",
+    items: [],
+  },
+};
+
+export async function getPageContent(page) {
+  const fallback = fallbackContent[page];
+  if (!fallback) throw new Error(`Unknown page: ${page}`);
+
+  try {
+    const response = await fetch(`/api/pages/${page}`);
+    if (!response.ok) return fallback;
+
+    const content = await response.json();
+    return {
+      title: content.title ?? fallback.title,
+      description: content.description ?? fallback.description,
+      items: Array.isArray(content.items) ? content.items : fallback.items,
+    };
+  } catch {
+    return fallback;
+  }
+}
