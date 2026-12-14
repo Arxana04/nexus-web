@@ -49,3 +49,20 @@ Check [database health](http://127.0.0.1:8000/api/health) and [interactive API d
 4. If another editor published first, copy your changes, reload and reconcile them with the latest revision.
 
 This first version supports plain text. Public reads are open and writes require a bearer token. Keep it out of Git, screenshots and Vite variables. Use this setup for development. Individual accounts, structured records and release checks are tracked in [Backend 2](https://github.com/Nexus-Web-Development/nexus-web/milestone/3).
+
+## Review frontend changes
+
+**Before merge**, open the PR's **Checks** tab, follow the CI run to its summary and download the **frontend-screenshots** artifact. It contains desktop and mobile captures of all six public pages for 14 days.
+
+**After merge**, the [GitHub Pages preview](https://nexus-web-development.github.io/nexus-web/) updates when both CI jobs pass on main and Pages is enabled. Share links such as [Events](https://nexus-web-development.github.io/nexus-web/#/events). This static build uses bundled starter content and hash routes. It omits the editor and makes no API requests. Local database edits are visible only in the full-stack app.
+
+For initial setup, a repository admin selects **Settings → Pages → Build and deployment → Source → GitHub Actions**. Once this workflow is on main, use **Actions → CI → Run workflow → main** for the first deployment if needed.
+
+To reproduce the preview locally, run the following from `frontend/` after `npm ci`.
+
+```sh
+npm run build:pages
+python3 -m http.server 4173 --bind 127.0.0.1 -d dist/pages
+```
+
+Open [the local static preview](http://127.0.0.1:4173/nexus-web/). With Chrome installed, run `node tests/pages.mjs` in another frontend terminal to check routes and generate screenshots.

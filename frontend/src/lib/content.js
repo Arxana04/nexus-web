@@ -37,6 +37,7 @@ const fallbackContent = {
 export async function getPageContent(page) {
   const fallback = fallbackContent[page];
   if (!fallback) throw new Error(`Unknown page: ${page}`);
+  if (import.meta.env.MODE === "pages") return fallback;
 
   try {
     const response = await fetch(`/api/pages/${page}`);

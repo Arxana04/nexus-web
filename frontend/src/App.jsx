@@ -11,7 +11,9 @@ import Team from "./pages/Team.jsx";
 export default function App() {
   return (
     <Routes>
-      <Route path="/admin" element={<Admin />} />
+      {import.meta.env.MODE !== "pages" && (
+        <Route path="/admin" element={<Admin />} />
+      )}
       <Route path="/missions" element={<Navigate to="/projects" replace />} />
       <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
