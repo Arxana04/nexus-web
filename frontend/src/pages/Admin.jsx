@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { pageUrl } from "../lib/api.js";
 import "./Admin.css";
 
 const sections = {
@@ -17,13 +19,13 @@ export default function Admin() {
     <main className="editor">
       <header>
         <strong>Nexus / MUJ</strong>
-        <a
-          href={slug === "home" ? "/" : "/" + slug}
+        <Link
+          to={slug === "home" ? "/" : "/" + slug}
           target="_blank"
           rel="noreferrer"
         >
           View public page ↗
-        </a>
+        </Link>
       </header>
       <p className="eyebrow">Club administration</p>
       <h1>Page editor</h1>
@@ -49,7 +51,7 @@ function Editor({ slug, token, setToken }) {
   const [page, setPage] = useState(null);
   const [message, report] = useState("");
   const [saving, setSaving] = useState(false);
-  const url = "/api/pages/" + slug;
+  const url = pageUrl(slug);
   useEffect(() => {
     const controller = new AbortController();
     fetch(url, { signal: controller.signal, cache: "no-store" })

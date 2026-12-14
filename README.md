@@ -1,6 +1,33 @@
-# Nexus Space-Tech Club · MUJ
+<div align="center">
 
-The club website for Manipal University Jaipur. React renders the public pages and editor. FastAPI serves the content from PostgreSQL.
+<img src="assets/logo.svg" width="310" alt="Nexus · Research, Space, Technology">
+
+# Nexus Space-Tech Club
+
+**Manipal University Jaipur**
+
+Explore student projects, meet the team and find the next club event.
+
+[![CI](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-101522?logo=react)
+![FastAPI](https://img.shields.io/badge/FastAPI-101522?logo=fastapi)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-101522?logo=postgresql&logoColor=68caff)
+
+[Quick start](#frontend-quick-start) · [Hosting](docs/HOSTING.md) · [Contribute](CONTRIBUTING.md) · [Contact us](#contact-us)
+
+</div>
+
+## From the editor to the website
+
+Club editors can publish updates to Home, About Us, Team, Events, Projects and Contact without changing code. Each save checks the page revision to protect another editor’s changes.
+
+<details>
+<summary>Watch an Events update in the local demo</summary>
+<br>
+<img src="assets/editor.gif" width="800" alt="An editor adds two sample events, publishes and opens the updated public page">
+</details>
+
+## Project guide
 
 [Project plan](docs/PLAN.md) · [Milestones](https://github.com/Nexus-Web-Development/nexus-web/milestones) · [Contributing](CONTRIBUTING.md) · [CI runs](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
 
@@ -54,7 +81,7 @@ This first version supports plain text. Public reads are open and writes require
 
 **Before merge**, open the PR's **Checks** tab, follow the CI run to its summary and download the **frontend-screenshots** artifact. It contains desktop and mobile captures of all six public pages for 14 days.
 
-**After merge**, the [GitHub Pages preview](https://nexus-web-development.github.io/nexus-web/) updates when both CI jobs pass on main and Pages is enabled. Share links such as [Events](https://nexus-web-development.github.io/nexus-web/#/events). This static build uses bundled starter content and hash routes. It omits the editor and makes no API requests. Local database edits are visible only in the full-stack app.
+**After merge**, the [GitHub Pages preview](https://nexus-web-development.github.io/nexus-web/) updates when both CI jobs pass on main and Pages is enabled. Share links such as [Events](https://nexus-web-development.github.io/nexus-web/#/events). The default preview uses starter content. [Connect a hosted API](docs/HOSTING.md) to enable the editor and live updates. PR screenshots always use sample data.
 
 For initial setup, a repository admin selects **Settings → Pages → Build and deployment → Source → GitHub Actions**. Once this workflow is on main, use **Actions → CI → Run workflow → main** for the first deployment if needed.
 
@@ -66,3 +93,13 @@ python3 -m http.server 4173 --bind 127.0.0.1 -d dist/pages
 ```
 
 Open [the local static preview](http://127.0.0.1:4173/nexus-web/). With Chrome installed, run `node tests/pages.mjs` in another frontend terminal to check routes and generate screenshots.
+
+## Contributors
+
+<a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web" alt="GitHub contributors to Nexus"></a>
+
+## Contact us
+
+[![Instagram](https://img.shields.io/badge/Instagram-nexus__muj-101522?logo=instagram&logoColor=white&labelColor=AE306E)](https://www.instagram.com/nexus_muj/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Nexus%20MUJ-101522?labelColor=0A66C2)](https://www.linkedin.com/company/nexus-manipal-jaipur/home/)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20club-101522?logo=discord&logoColor=white&labelColor=5865F2)](https://discord.gg/wuuAewDnq8)

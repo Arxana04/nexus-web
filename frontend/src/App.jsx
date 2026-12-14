@@ -1,3 +1,4 @@
+import { editingEnabled } from "./lib/api.js";
 import Admin from "./pages/Admin.jsx";
 import { Navigate, Route, Routes } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout.jsx";
@@ -11,9 +12,7 @@ import Team from "./pages/Team.jsx";
 export default function App() {
   return (
     <Routes>
-      {import.meta.env.MODE !== "pages" && (
-        <Route path="/admin" element={<Admin />} />
-      )}
+      {editingEnabled && <Route path="/admin" element={<Admin />} />}
       <Route path="/missions" element={<Navigate to="/projects" replace />} />
       <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />

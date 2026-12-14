@@ -96,6 +96,26 @@ jobs:
           path: frontend/test-results/pages
           if-no-files-found: error
           retention-days: 14
+      - name: Verify live editing across origins
+        working-directory: frontend
+        run: |
+          export ADMIN_TOKEN=$(openssl rand -hex 32)
+          export FRONTEND_ORIGIN=http://127.0.0.1:4174
+          export VITE_API_URL=http://127.0.0.1:8011
+          npm run build:pages -- --outDir dist/live/nexus-web
+          (cd ../backend && exec .venv/bin/uvicorn main:app --port 8011) &
+          api=$!
+          python -m http.server 4174 --bind 127.0.0.1 -d dist/live &
+          server=$!
+          trap 'kill "$server" "$api"' EXIT
+          curl -fsS --retry 5 --retry-connrefused "$VITE_API_URL/api/health"
+          node tests/live.mjs
+      - name: Connect the main site to the club API
+        if: github.ref == 'refs/heads/main' && vars.VITE_API_URL != ''
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: npm run build:pages
       - name: Package public frontend
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

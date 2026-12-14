@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getPageContent } from "../lib/content.js";
+import { getPageContent, fallbackContent } from "../lib/content.js";
 
 export default function ContentPage({ page }) {
   const [content, setContent] = useState(null);
@@ -7,12 +7,25 @@ export default function ContentPage({ page }) {
   useEffect(() => {
     let active = true;
 
-    getPageContent(page).then((result) => {
-      if (active) setContent(result);
-    });
+    let pending = false;
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      const result = await getPageContent(page);
+      pending = false;
+      if (active)
+        setContent((current) => result ?? current ?? fallbackContent[page]);
+    }
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    const timer = import.meta.env.VITE_API_URL
+      ? setInterval(refresh, 30000)
+      : null;
 
     return () => {
       active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [page]);
 
