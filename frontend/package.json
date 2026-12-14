@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check src tests *.js",
-    "test": "playwright test"
+    "test": "playwright test",
+    "build:pages": "vite build --mode pages --base /nexus-web/ --outDir dist/pages/nexus-web"
   },
   "dependencies": {
     "react": "^18.3.1",

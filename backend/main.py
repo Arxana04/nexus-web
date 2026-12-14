@@ -5,12 +5,20 @@ from typing import Annotated
 import psycopg
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field
 
 load_dotenv()
 app = FastAPI(title="Nexus MUJ")
+if origin := os.getenv("FRONTEND_ORIGIN"):
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[origin],
+        allow_methods=["GET", "PUT"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
 
 class Page(BaseModel):

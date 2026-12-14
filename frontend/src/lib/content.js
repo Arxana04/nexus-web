@@ -1,4 +1,5 @@
-const fallbackContent = {
+import { editingEnabled, pageUrl } from "./api.js";
+export const fallbackContent = {
   home: {
     title: "Explore beyond the ordinary",
     description:
@@ -37,10 +38,11 @@ const fallbackContent = {
 export async function getPageContent(page) {
   const fallback = fallbackContent[page];
   if (!fallback) throw new Error(`Unknown page: ${page}`);
+  if (!editingEnabled) return fallback;
 
   try {
-    const response = await fetch(`/api/pages/${page}`);
-    if (!response.ok) return fallback;
+    const response = await fetch(pageUrl(page), { cache: "no-store" });
+    if (!response.ok) return null;
 
     const content = await response.json();
     return {
@@ -49,6 +51,6 @@ export async function getPageContent(page) {
       items: Array.isArray(content.items) ? content.items : fallback.items,
     };
   } catch {
-    return fallback;
+    return null;
   }
 }
