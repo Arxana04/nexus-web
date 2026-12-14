@@ -1,0 +1,56 @@
+# Contributing to Nexus
+
+Choose an [open issue](https://github.com/Nexus-Web-Development/nexus-web/issues) in the relevant milestone. Assign yourself or comment before starting. Agree on API field names and sample values with the page owner before changing a response.
+
+## Branch and review
+
+```sh
+git switch main
+git pull --ff-only
+git switch -c feat/3-about-page
+```
+
+Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes under `frontend/src/pages` and coordinate shared navigation and layout edits.
+
+## Run the checks
+
+In `frontend/` run
+
+```sh
+npm ci
+npm run lint
+npm run format:check
+npm run build
+```
+
+Apply formatting with `npx prettier --write src tests *.js`. Commit package-lock.json with dependency changes.
+
+In `backend/` with a migrated development database run
+
+```sh
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run python -m pytest -q
+```
+
+Use `uv add` for dependencies and commit uv.lock. For schema changes, create a new revision with `uv run alembic revision -m "describe change"`. Implement upgrade and downgrade, test against disposable data, and document any data loss. Never rewrite a migration that has shipped.
+
+### Browser integration
+
+Use a disposable migrated database. Browser tests write to Events and increment its revision. Stop existing servers on ports 5173 and 8000. With Chrome installed, run from `frontend/`
+
+```sh
+DATABASE_URL='postgresql://nexus:local_only@127.0.0.1:5432/nexus' ADMIN_TOKEN=$(openssl rand -hex 32) npm test
+```
+
+The example assumes your local Compose database is disposable. CI installs Chromium and uses a fresh PostgreSQL service.
+
+## Submit and merge
+
+1. Check `git diff --check` and stage only intended files. Never commit credentials, database exports or private member information.
+2. Commit, run `git push -u origin HEAD` and open a PR to `main`. Include `Closes #3` with the correct issue number, verification results and screenshots for visual work. Use a draft for unfinished changes.
+3. Request a teammate review. For contract changes involve both page and API owners. Address feedback and wait for **Frontend** and **Backend and browser tests** on the latest commit.
+4. After approval, squash merge, verify the linked issue closed and check the milestone. Keep the milestone on the issue to avoid double counting its PR.
+
+For a suspected security problem, contact the club maintainers privately. Avoid public reproduction details or secrets.
