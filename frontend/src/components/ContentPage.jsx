@@ -25,8 +25,8 @@ export default function ContentPage({ page }) {
       <p className="page-intro">{content.description}</p>
       {content.items.length > 0 && (
         <ul className="content-list">
-          {content.items.map((item) => (
-            <li key={item}>{item}</li>
+          {content.items.map((item, index) => (
+            <li key={index}>{item}</li>
           ))}
         </ul>
       )}

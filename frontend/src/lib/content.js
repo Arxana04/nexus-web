@@ -3,16 +3,18 @@ const fallbackContent = {
     title: "Explore beyond the ordinary",
     description:
       "Welcome to Nexus, the space-tech community at Manipal University Jaipur.",
-    items: ["Discover our club", "Explore missions", "Meet the team"],
+    items: ["Discover our club", "Explore projects", "Meet the team"],
   },
   about: {
     title: "About Nexus",
-    description: "Learn about our club, community, and work in space technology.",
+    description:
+      "Learn about our club, community, and work in space technology.",
     items: [],
   },
-  missions: {
-    title: "Missions",
-    description: "Explore the projects and missions our members are working on.",
+  projects: {
+    title: "Projects",
+    description:
+      "Explore the projects and missions our members are working on.",
     items: [],
   },
   events: {
