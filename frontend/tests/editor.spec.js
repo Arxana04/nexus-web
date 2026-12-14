@@ -64,3 +64,69 @@ for (const section of ["Team", "Events", "Projects"]) {
     await expect(visitor.getByText("Test entry")).toHaveCount(0);
   });
 }
+
+test("Google owner manages access and signs out", async ({ page }) => {
+  let members = [];
+  await page.route("https://accounts.google.com/gsi/client", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `
+ window.google={accounts:{id:{
+ initialize(options){this.callback=options.callback},
+ renderButton(el){el.innerHTML='<button>Sign in with Google</button>';el.firstChild.onclick=()=>this.callback({credential:'test'})},
+ disableAutoSelect(){}
+ }}};
+ `,
+    }),
+  );
+  await page.route("**/api/admin/*", async (route) => {
+    const req = route.request();
+    const path = req.url().split("/").pop();
+    if (path === "config")
+      return route.fulfill({ json: { client_id: "test" } });
+    if (path === "login")
+      return route.fulfill({
+        json: {
+          token: "session",
+          email: "owner@gmail.com",
+          role: "super_admin",
+        },
+      });
+    expect(req.headers().authorization).toBe("Bearer session");
+    if (path === "activity")
+      return route.fulfill({
+        json: [
+          {
+            id: 1,
+            actor: "owner@gmail.com",
+            action: "Signed in",
+            target: "Google",
+            at: new Date().toISOString(),
+          },
+        ],
+      });
+    if (req.method() === "PUT") {
+      const member = req.postDataJSON();
+      members = member.role === "remove" ? [] : [member];
+    }
+    return route.fulfill({ json: members });
+  });
+  await page.goto("/admin");
+  await page.getByText("Sign in with Google").click();
+  await page.getByText("Access & logs").click();
+  await page.getByLabel("Google email").fill("team@gmail.com");
+  await page.getByRole("combobox").selectOption("editor");
+  await page.getByRole("checkbox", { name: "Events" }).check();
+  await page.getByText("Save access").click();
+  await expect(page.locator("article").first()).toContainText("editor events");
+  await page.getByText("Edit role").click();
+  await page.getByRole("combobox").selectOption("viewer");
+  await page.getByText("Save access").click();
+  await expect(page.locator("article").first()).toContainText("viewer");
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Remove", { exact: true }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.locator("article")).toContainText("Signed in");
+  await page.getByText("Sign out", { exact: true }).click();
+  await expect(page.getByText("Sign in with Google")).toBeVisible();
+});

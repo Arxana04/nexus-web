@@ -1,24 +1,22 @@
 import os
-import secrets
 from typing import Annotated
 
-import psycopg
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field
 
+from access import DB, User, log, router
 from images import save_images
 
 load_dotenv()
 app = FastAPI(title="Nexus MUJ")
+app.include_router(router)
 if origin := os.getenv("FRONTEND_ORIGIN"):
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[origin],
-        allow_methods=["GET", "PUT"],
+        allow_methods=["GET", "PUT", "POST"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -34,28 +32,6 @@ class Page(BaseModel):
         default_factory=list, max_length=100
     )
     version: int = Field(ge=1, le=2147483647)
-
-
-def database():
-    with psycopg.connect(
-        os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5
-    ) as conn:
-        yield conn
-
-
-def require_editor(
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
-):
-    token = os.getenv("ADMIN_TOKEN", "").strip()
-    if len(token) < 32:
-        raise HTTPException(503, "Editing disabled")
-    if not secrets.compare_digest(credentials.credentials.encode(), token.encode()):
-        raise HTTPException(
-            401, "Invalid editor token", headers={"WWW-Authenticate": "Bearer"}
-        )
-
-
-DB = Annotated[psycopg.Connection, Depends(database)]
 
 
 @app.get("/api/health")
@@ -75,10 +51,12 @@ def read_page(slug: str, db: DB):
     return page
 
 
-@app.put(
-    "/api/pages/{slug}", dependencies=[Depends(require_editor)], response_model=Page
-)
-def publish_page(slug: str, page: Page, db: DB):
+@app.put("/api/pages/{slug}", response_model=Page)
+def publish_page(slug: str, page: Page, db: DB, user: User):
+    if user["role"] not in ("super_admin", "admin") and not (
+        user["role"] == "editor" and slug in user["sections"]
+    ):
+        raise HTTPException(403)
     current = db.execute(
         "SELECT images, version FROM pages WHERE slug=%s FOR UPDATE", (slug,)
     ).fetchone()
@@ -87,6 +65,7 @@ def publish_page(slug: str, page: Page, db: DB):
     if current["version"] != page.version:
         raise HTTPException(409, "Page changed. Reload before publishing.")
     images = save_images(db, slug, page.items, page.images, current["images"])
+    log(db, user["email"], "Published", f"{slug} · revision {page.version + 1}")
     return db.execute(
         """
         UPDATE pages SET title = %s, description = %s, items = %s, images = %s, version = version + 1

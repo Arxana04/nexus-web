@@ -1,3 +1,4 @@
+import { Access, Login, request } from "./Access.jsx";
 import PhotoEntries from "./PhotoEntries.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -16,39 +17,91 @@ const sections = {
 export default function Admin() {
   const [slug, select] = useState("home");
   const [token, setToken] = useState("");
+  const [user, login] = useState(null);
+  if (!user) return <Login onLogin={login} />;
+  const local = user.role === "local";
+  const allowed =
+    user.role === "editor" ? user.sections : Object.keys(sections);
+  const selected =
+    allowed.includes(slug) || (slug === "access" && user.role === "super_admin")
+      ? slug
+      : allowed[0];
+  async function logout() {
+    try {
+      await request("logout", user.token, {});
+    } catch {
+      window.alert(
+        "Server logout failed. The session will expire automatically.",
+      );
+    }
+    window.google?.accounts.id.disableAutoSelect();
+    login(null);
+    select("home");
+  }
   return (
     <main className="editor">
       <header>
         <strong>Nexus / MUJ</strong>
-        <Link
-          to={slug === "home" ? "/" : "/" + slug}
-          target="_blank"
-          rel="noreferrer"
-        >
-          View public page ↗
-        </Link>
+        {!local && (
+          <>
+            <span>
+              {user.email} · {user.role.replace("_", " ")}
+            </span>
+            <button onClick={logout}>Sign out</button>
+          </>
+        )}
+        {selected !== "access" && (
+          <Link
+            to={selected === "home" ? "/" : "/" + selected}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View public page ↗
+          </Link>
+        )}
       </header>
       <p className="eyebrow">Club administration</p>
-      <h1>Page editor</h1>
+      <h1>
+        {selected === "access"
+          ? "Team and activity"
+          : user.role === "viewer"
+            ? "Page preview"
+            : "Page editor"}
+      </h1>
       <div className="workspace">
         <nav aria-label="Choose page">
-          {Object.entries(sections).map(([key, name]) => (
-            <button
-              key={key}
-              aria-pressed={key === slug}
-              onClick={() => select(key)}
-            >
-              {name}
-            </button>
-          ))}
+          {Object.entries({
+            ...sections,
+            ...(user.role === "super_admin" ? { access: "Access & logs" } : {}),
+          })
+            .filter(([key]) => key === "access" || allowed.includes(key))
+            .map(([key, name]) => (
+              <button
+                key={key}
+                aria-pressed={key === selected}
+                onClick={() => select(key)}
+              >
+                {name}
+              </button>
+            ))}
         </nav>
-        <Editor key={slug} slug={slug} token={token} setToken={setToken} />
+        {selected === "access" ? (
+          <Access token={user.token} sections={sections} />
+        ) : (
+          <Editor
+            key={selected}
+            slug={selected}
+            token={local ? token : user.token}
+            setToken={local ? setToken : null}
+            readonly={user.role === "viewer"}
+          />
+        )}
       </div>
     </main>
   );
 }
 
-function Editor({ slug, token, setToken }) {
+function Editor({ slug, token, setToken, readonly }) {
   const [page, setPage] = useState(null);
   const [message, report] = useState("");
   const [saving, setSaving] = useState(false);
@@ -113,7 +166,10 @@ function Editor({ slug, token, setToken }) {
       if (!response.ok) {
         report(
           {
-            401: "Check your editor token.",
+            401: setToken
+              ? "Check your editor token."
+              : "Session ended. Sign out and sign in again.",
+            403: "You cannot edit this page.",
             409: "Another editor saved first. Copy your changes and reload.",
             413: "Too much image data. Publish fewer photos at a time.",
             422: "Check names, formats and entry limits.",
@@ -134,7 +190,7 @@ function Editor({ slug, token, setToken }) {
   if (!page) return <p role="status">{message || "Loading…"}</p>;
   return (
     <form onSubmit={publish} onChange={() => report("")}>
-      <fieldset disabled={saving || processing}>
+      <fieldset disabled={readonly || saving || processing}>
         <legend>
           {sections[slug]} · Revision {page.version}
         </legend>
@@ -180,32 +236,40 @@ function Editor({ slug, token, setToken }) {
             />
           </label>
         )}
-        <label>
-          Editor token
-          <input
-            type="password"
-            autoComplete="off"
-            required
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-        </label>
-        <span>
-          Publishing updates the live page immediately. Switching pages discards
-          unsaved edits.
-        </span>
-        <footer>
-          <button type="submit">
-            {processing
-              ? "Preparing image…"
-              : saving
-                ? "Publishing…"
-                : "Publish changes"}
-          </button>
-          <button type="button" onClick={() => setToken("")}>
-            Clear token
-          </button>
-        </footer>
+        {setToken && (
+          <label>
+            Editor token
+            <input
+              type="password"
+              autoComplete="off"
+              required
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+            />
+          </label>
+        )}
+        {!readonly && (
+          <>
+            <span>
+              Publishing updates the live page immediately. Switching pages
+              discards unsaved edits.
+            </span>
+            <footer>
+              <button type="submit">
+                {processing
+                  ? "Preparing image…"
+                  : saving
+                    ? "Publishing…"
+                    : "Publish changes"}
+              </button>
+              {setToken && (
+                <button type="button" onClick={() => setToken("")}>
+                  Clear token
+                </button>
+              )}
+            </footer>
+          </>
+        )}
       </fieldset>
       <p role="status">{message}</p>
     </form>

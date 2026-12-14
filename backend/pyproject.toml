@@ -4,11 +4,14 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "email-validator>=2.4.0",
     "fastapi>=0.168.0",
+    "google-auth>=2.63.5",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]

@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 
-from main import app, database
+from access import database
+from main import app
 
 TOKEN = "test-" * 8
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -14,6 +15,7 @@ URL = "/api/pages/events"
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
     monkeypatch.setenv("ADMIN_TOKEN", TOKEN)
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as db:
         app.dependency_overrides[database] = lambda: db
@@ -106,3 +108,121 @@ def test_reject_bad_image(client, bad):
         == 422
     )
     assert client.get(URL).json() == data
+
+
+def test_google_roles_and_revocation(client, monkeypatch):
+    from access import id_token
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "club-client")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "owner@gmail.com")
+
+    def verify(token, request, audience):
+        assert audience == "club-client"
+        if token == "bad":
+            raise ValueError()
+        return {
+            "email": token.split(":")[0],
+            "sub": token,
+            "email_verified": "unverified" not in token,
+        }
+
+    monkeypatch.setattr(id_token, "verify_oauth2_token", verify)
+
+    def login(email):
+        return client.post("/api/admin/login", json={"credential": email})
+
+    def headers(email):
+        return {"Authorization": "Bearer " + login(email).json()["token"]}
+
+    assert login("bad").status_code == 401
+    assert login("unverified@gmail.com").status_code == 403
+    assert login("other@gmail.com").status_code == 403
+    assert login("person@example.com").status_code == 403
+    members = "/api/admin/members"
+    activity = "/api/admin/activity"
+    owner = headers("owner@gmail.com")
+    assert login("owner@gmail.com:other-subject").status_code == 403
+    assert client.get(members, headers=AUTH).status_code == 401
+
+    def grant(role, email="other@gmail.com", auth=owner):
+        return client.put(
+            members,
+            headers=auth,
+            json={"email": email, "role": role, "sections": ["events"]},
+        ).status_code
+
+    assert grant("remove", "owner@gmail.com") == 403
+    assert grant("super_admin") == 422
+    assert grant("editor") == 200
+    editor = headers("other@gmail.com")
+    page = client.get(URL).json()
+    assert client.put("/api/pages/home", headers=editor, json=page).status_code == 403
+    assert client.put(URL, headers=editor, json=page).status_code == 200
+    assert client.get(activity, headers=editor).status_code == 403
+    assert grant("viewer") == 200
+    assert client.put(URL, headers=editor, json=page).status_code == 401
+    viewer = headers("other@gmail.com")
+    assert client.put(URL, headers=viewer, json=page).status_code == 403
+    assert grant("admin") == 200
+    admin = headers("other@gmail.com")
+    assert grant("remove", auth=admin) == 403
+    assert client.get(members, headers=admin).status_code == 403
+    assert (
+        client.put(
+            "/api/pages/home", headers=admin, json=client.get("/api/pages/home").json()
+        ).status_code
+        == 200
+    )
+    assert grant("remove") == 200
+    assert client.put(URL, headers=admin, json=page).status_code == 401
+    assert login("other@gmail.com").status_code == 403
+    events = client.get(activity, headers=owner).json()
+    assert events[0]["action"] == "Removed access"
+    assert any(
+        e["action"] == "Published" and e["actor"] == "other@gmail.com" for e in events
+    )
+    assert client.post("/api/admin/logout", headers=owner).status_code == 200
+    assert client.get(members, headers=owner).status_code == 401
+
+
+def test_google_token_checks(client, monkeypatch):
+    import time
+
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    from google.auth import crypt, jwt
+
+    from access import id_token
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "club-client")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "owner@gmail.com")
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public = key.public_key().public_bytes(
+        Encoding.PEM, PublicFormat.SubjectPublicKeyInfo
+    )
+    monkeypatch.setattr(
+        id_token, "_fetch_certs", lambda *args, **kwargs: {"test": public.decode()}
+    )
+    now = int(time.time())
+    claims = {
+        "sub": "abc",
+        "email": "owner@gmail.com",
+        "email_verified": True,
+        "iss": "https://accounts.google.com",
+        "aud": "club-client",
+        "iat": now - 60,
+        "exp": now + 300,
+    }
+
+    def sign(private=key, **updates):
+        token = jwt.encode(crypt.RSASigner(private, "test"), {**claims, **updates})
+        return client.post("/api/admin/login", json={"credential": token.decode()})
+
+    assert sign(aud="another-client").status_code == 401
+    assert sign(exp=now - 1).status_code == 401
+    assert sign(iss="example.org").status_code == 401
+    assert (
+        sign(rsa.generate_private_key(public_exponent=65537, key_size=2048)).status_code
+        == 401
+    )
+    assert sign().json()["role"] == "super_admin"
