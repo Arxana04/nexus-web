@@ -13,7 +13,7 @@ Explore student projects, meet the team and find the next club event.
 ![FastAPI](https://img.shields.io/badge/FastAPI-101522?logo=fastapi)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-101522?logo=postgresql&logoColor=68caff)
 
-[Quick start](#frontend-quick-start) · [Hosting](docs/HOSTING.md) · [Contribute](CONTRIBUTING.md) · [Contact us](#contact-us)
+[Quick start](#frontend-quick-start) · [UI/UX guide](docs/FRONTEND.md) · [Hosting](docs/HOSTING.md) · [Contribute](CONTRIBUTING.md) · [Contact us](#contact-us)
 
 </div>
 
@@ -29,15 +29,20 @@ Club editors can publish updates to Home, About Us, Team, Events, Projects and C
 
 ## Project guide
 
-[Project plan](docs/PLAN.md) · [Milestones](https://github.com/Nexus-Web-Development/nexus-web/milestones) · [Contributing](CONTRIBUTING.md) · [CI runs](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
+[Project plan](docs/PLAN.md) · [UI/UX guide](docs/FRONTEND.md) · [Milestones](https://github.com/Nexus-Web-Development/nexus-web/milestones) · [Contributing](CONTRIBUTING.md) · [CI runs](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
 
 | Directory | Responsibility |
 | --- | --- |
-| `frontend/src/pages` | Home, About Us, Team, Events, Projects, Contact and the editor |
+| `frontend/src/pages` | About Us, Team, Events, Projects, Contact and the editor |
+| `frontend/src/pages/home` | The home landing page, its components, styles and images; the design benchmark |
 | `frontend/src/components` | Shared layout, navigation and page rendering |
 | `frontend/src/lib/content.js` | Public API client and offline starter copy |
 | `backend` | FastAPI routes, Alembic migrations and PostgreSQL tests |
 | `.github` | PR checks, dependency updates and contribution templates |
+
+## Design standard
+
+The [home page](https://nexus-web-development.github.io/nexus-web/) sets the standard for every public page: a black theme with cyan accents, Space Grotesk and JetBrains Mono, real NASA and club imagery, and calm motion that respects reduced-motion settings. Before building or restyling a page, read the [UI/UX guide](docs/FRONTEND.md). It lists the tokens, components, breakpoints, accessibility checks and performance budget to match, and the checks to run before a PR.
 
 ## Frontend quick start
 

@@ -10,7 +10,7 @@ git pull --ff-only
 git switch -c feat/3-about-page
 ```
 
-Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes under `frontend/src/pages` and coordinate shared navigation and layout edits.
+Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes under `frontend/src/pages` and coordinate shared navigation and layout edits. Public pages follow the [UI/UX guide](docs/FRONTEND.md), with Home as the benchmark; attach desktop and mobile screenshots to visual PRs.
 
 ## Run the checks
 
