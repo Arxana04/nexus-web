@@ -53,7 +53,7 @@ The example assumes your local Compose database is disposable. CI installs Chrom
 3. Request a teammate review. For contract changes involve both page and API owners. Address feedback and wait for **Frontend** and **Backend and browser tests** on the latest commit.
 4. After approval, squash merge, verify the linked issue closed and check the milestone. Keep the milestone on the issue to avoid double counting its PR.
 
-For a suspected security problem, contact the club maintainers privately. Avoid public reproduction details or secrets.
+For a suspected security problem, follow [SECURITY.md](SECURITY.md). Report it privately and avoid public reproduction details or secrets.
 
 ## Branch lifecycle
 

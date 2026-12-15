@@ -94,6 +94,10 @@ python3 -m http.server 4173 --bind 127.0.0.1 -d dist/pages
 
 Open [the local static preview](http://127.0.0.1:4173/nexus-web/). With Chrome installed, run `node tests/pages.mjs` in another frontend terminal to check routes and generate screenshots.
 
+## License
+
+The code is released under the [MIT License](LICENSE). The Nexus name and logo, photographs of club members and events, and third-party images (for example NASA imagery, which is public domain) are not covered by it and keep their own terms.
+
 ## Contributors
 
 <a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web" alt="GitHub contributors to Nexus"></a>
