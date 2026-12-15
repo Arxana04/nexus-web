@@ -1,10 +1,15 @@
 import { editingEnabled, pageUrl } from "./api.js";
 export const fallbackContent = {
   home: {
-    title: "Explore beyond the ordinary",
+    title: "Nexus · Satellite & Space-Tech Club",
     description:
-      "Welcome to Nexus, the space-tech community at Manipal University Jaipur.",
-    items: ["Discover our club", "Explore projects", "Meet the team"],
+      "Nexus is the satellite and space-tech chapter of Manipal University Jaipur: a student crew exploring how things reach orbit, how they talk to the ground and what they see from up there.",
+    items: [
+      "TechIdeate ’26 × Nexus · Among Us: Coded Chaos & Sherlock Holmes: A Tech Mystery",
+      "Into the Upside Down · our Stranger Things treasure hunt in AB1",
+      "Meet our team heads · one team, one vision",
+      "Follow @nexus_muj for event drops and recaps",
+    ],
   },
   about: {
     title: "About Nexus",
