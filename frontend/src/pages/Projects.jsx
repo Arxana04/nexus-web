@@ -291,11 +291,11 @@ export default function Projects() {
             </button>
           </div>
         ) : (
-          <div className="nx-grid">
+          <ul className="nx-grid">
             {filteredCatalog.map((project, index) => {
               const image = content.images?.[index];
               return (
-                <article key={project.id} className="nx-card">
+                <li key={project.id} className="nx-card">
                   <div className="nx-card-content">
                     <div className="nx-card-top">
                       <span className="nx-code">{project.code}</span>
@@ -344,10 +344,10 @@ export default function Projects() {
                       )
                     )}
                   </footer>
-                </article>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </section>
 
