@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="815 -30 910 910">
+  <title>NEXUS MUJ</title>
+  <defs>
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="1010" y1="40" x2="1640" y2="800">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#bfeaff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="900" y1="810" x2="1640" y2="170">
+      <stop offset="0" stop-color="#e9f7ff"/>
+      <stop offset=".45" stop-color="#3cc8ff"/>
+      <stop offset="1" stop-color="#2f6bff"/>
+    </linearGradient>
+  </defs>
+  <rect x="815" y="-30" width="910" height="910" rx="200" fill="#000"/>
+  <ellipse cx="1322.2" cy="414.1" rx="440" ry="112" transform="rotate(50.87 1322.2 414.1)" fill="none" stroke="url(#a)" stroke-width="44"/>
+  <ellipse cx="1268.3" cy="485.5" rx="432" ry="134" transform="rotate(-41.18 1268.3 485.5)" fill="none" stroke="url(#b)" stroke-width="44"/>
+  <circle cx="1113" cy="77" r="62" fill="#3cc8ff"/>
+  <circle cx="1571" cy="762" r="56" fill="#fff"/>
+  <circle cx="1423" cy="219" r="62" fill="#3cc8ff"/>
+</svg>

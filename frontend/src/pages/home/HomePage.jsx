@@ -778,7 +778,7 @@ export default function HomePage() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = "Nexus · Satellite & Space-Tech Club, MUJ";
+    document.title = "NEXUS MUJ";
     return () => {
       document.title = previous;
     };
