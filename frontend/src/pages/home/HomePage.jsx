@@ -123,12 +123,112 @@ function Boot() {
 }
 
 /* Callouts on the satellite render, in the image's own pixels (1536 × 1024). */
+/* Callouts on the satellite render, in the image's own pixels (1536 × 1024).
+   at: the anchor on the part; elbow: where the line turns; end: the leader's
+   tip, where the label starts. side: which way the leader and label run. */
+const SAT_W = 1536;
+const SAT_H = 1024;
 const SAT_TAGS = [
-  { at: [300, 420], to: [120, 120], label: "Solar array" },
-  { at: [930, 300], to: [1180, 70], label: "Payload cameras" },
-  { at: [990, 520], to: [1420, 700], label: "S-band dish" },
-  { at: [640, 600], to: [250, 760], label: "12U bus" },
+  { at: [285, 400], elbow: [250, 150], end: [175, 150], label: "Solar array" },
+  {
+    at: [905, 315],
+    elbow: [1060, 150],
+    end: [1140, 150],
+    label: "Payload cameras",
+  },
+  {
+    at: [968, 490],
+    elbow: [1170, 880],
+    end: [1260, 880],
+    label: "S-band dish",
+  },
+  { at: [735, 560], elbow: [470, 830], end: [380, 830], label: "12U bus" },
 ];
+
+function Satellite() {
+  const ref = useRef(null);
+
+  // Hovering the craft tilts it toward the pointer in 3D; leaving eases back.
+  useEffect(() => {
+    const el = ref.current;
+    if (
+      !window.matchMedia("(pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    const paint = () => {
+      raf = 0;
+      el.style.setProperty("--tx", tx.toFixed(3));
+      el.style.setProperty("--ty", ty.toFixed(3));
+    };
+    const move = (e) => {
+      const b = el.getBoundingClientRect();
+      tx = Math.max(-0.5, Math.min(0.5, (e.clientX - b.left) / b.width - 0.5));
+      ty = Math.max(-0.5, Math.min(0.5, (e.clientY - b.top) / b.height - 0.5));
+      el.classList.add("is-hover");
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const leave = () => {
+      tx = 0;
+      ty = 0;
+      el.classList.remove("is-hover");
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const hit = el.querySelector(".nx-sat-hit");
+    hit.addEventListener("pointermove", move);
+    hit.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      hit.removeEventListener("pointermove", move);
+      hit.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
+  return (
+    <figure className="nx-sat" ref={ref} aria-hidden="true">
+      <div className="nx-sat-tilt">
+        <div className="nx-sat-float">
+          <img src={satellite} alt="" decoding="async" fetchpriority="high" />
+          <span
+            className="nx-sat-glint"
+            style={{ "--sat": `url(${satellite})` }}
+          />
+          <svg className="nx-sat-lines" viewBox={`0 0 ${SAT_W} ${SAT_H}`}>
+            {SAT_TAGS.map(({ at, elbow, end, label }, i) => (
+              <g key={label} style={{ "--i": i }}>
+                <polyline
+                  points={[at, elbow, end].map((p) => p.join(",")).join(" ")}
+                  pathLength="1"
+                />
+                <rect x={at[0] - 8} y={at[1] - 8} width="16" height="16" />
+                <circle cx={end[0]} cy={end[1]} r="5" />
+              </g>
+            ))}
+          </svg>
+          {SAT_TAGS.map(({ elbow, end, label }, i) => (
+            <span
+              key={label}
+              className={
+                "nx-sat-tag nx-mono" + (end[0] < elbow[0] ? " is-left" : "")
+              }
+              style={{
+                "--i": i,
+                left: `${(end[0] / SAT_W) * 100}%`,
+                top: `${(end[1] / SAT_H) * 100}%`,
+              }}
+            >
+              {label}
+            </span>
+          ))}
+          <span className="nx-sat-hit" />
+        </div>
+      </div>
+    </figure>
+  );
+}
 
 function useLimb() {
   const query = "(max-width: 700px)";
@@ -229,38 +329,7 @@ function Hero({ description }) {
         </p>
       </div>
 
-      <figure className="nx-sat" aria-hidden="true">
-        <div className="nx-sat-float">
-          <img src={satellite} alt="" decoding="async" fetchpriority="high" />
-          <svg className="nx-sat-lines" viewBox="0 0 1536 1024">
-            {SAT_TAGS.map(({ at, to, label }, i) => (
-              <g key={label} style={{ "--i": i }}>
-                <polyline
-                  points={`${at.join(",")} ${to[0]},${(at[1] + to[1]) / 2} ${to.join(",")}`}
-                  pathLength="1"
-                />
-                <rect x={at[0] - 7} y={at[1] - 7} width="14" height="14" />
-              </g>
-            ))}
-          </svg>
-          {SAT_TAGS.map(({ at, to, label }, i) => (
-            <span
-              key={label}
-              className={
-                "nx-sat-tag nx-mono" + (to[0] < at[0] ? "" : " is-right")
-              }
-              style={{
-                "--i": i,
-                left: `${(to[0] / 1536) * 100}%`,
-                top: `${(to[1] / 1024) * 100}%`,
-              }}
-              data-up={to[1] < at[1] ? "" : undefined}
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-      </figure>
+      <Satellite />
 
       <div className="nx-hero-slot" ref={slotRef}>
         <Wordmark
