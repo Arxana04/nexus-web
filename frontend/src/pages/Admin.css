@@ -136,3 +136,26 @@
 .photos [role="alert"] {
   color: #ffb5b5;
 }
+.access article {
+  padding: 1rem 0;
+  border-bottom: 1px solid #37435d;
+  overflow-wrap: anywhere;
+}
+.access select {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  border-radius: 0.4rem;
+  background: #101522;
+  color: white;
+}
+.access input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+  margin-right: 0.65rem;
+}
+.editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
