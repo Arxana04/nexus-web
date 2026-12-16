@@ -1446,7 +1446,7 @@ html.nx-lock {
   transition: transform 0.6s var(--ease);
 }
 
-.nx-track.is-hover::before {
+.nx-track[data-hover]::before {
   transform: scaleX(1);
 }
 
@@ -1464,12 +1464,12 @@ html.nx-lock {
     color 0.3s;
 }
 
-.nx-track.is-hover h3 {
+.nx-track[data-hover] h3 {
   color: #bfeaff;
   transform: translateX(10px);
 }
 
-.nx-track.is-hover .nx-track-n {
+.nx-track[data-hover] .nx-track-n {
   color: var(--cyan);
 }
 

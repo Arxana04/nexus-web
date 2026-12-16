@@ -523,7 +523,10 @@ function Tracks() {
             {tracks.map((t, i) => (
               <li
                 key={t.title}
-                className={"nx-track" + (hover === i ? " is-hover" : "")}
+                className="nx-track"
+                /* Not a class: useReveal adds is-in to className itself, and
+                   React rewriting className on hover would drop it. */
+                data-hover={hover === i ? "" : undefined}
                 onPointerEnter={() => setHover(i)}
                 data-reveal
               >
