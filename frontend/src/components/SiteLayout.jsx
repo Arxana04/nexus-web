@@ -1,50 +1,34 @@
-import { useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "../pages/home/home.css";
+import "./page.css";
 import HomeFooter from "../pages/home/components/HomeFooter.jsx";
-import { useReveal } from "../pages/home/components/fx.jsx";
-import { Link, Outlet, useMatch } from "react-router-dom";
 import HomeHeader from "../pages/home/components/HomeHeader.jsx";
-import Starfield from "../pages/home/components/Starfield.jsx";
-import Navigation from "./Navigation.jsx";
+import { useReveal } from "../pages/home/components/fx.jsx";
+import { pages } from "../pages/home/data.js";
 
-function TeamFooter() {
-  const root = useRef(null);
-  useReveal(root);
-  return (
-    <div className="nx-home team-footer" ref={root}>
-      <HomeFooter />
-    </div>
-  );
-}
-
+/** The header, footer and look of Home around every other public page. */
 export default function SiteLayout() {
-  const isTeam = useMatch("/team");
+  const root = useRef(null);
+  const { pathname } = useLocation();
+  useReveal(root);
+  useEffect(() => {
+    const page = pages.find(({ to }) => to === pathname);
+    document.title = page ? page.label + " · NEXUS MUJ" : "NEXUS MUJ";
+  }, [pathname]);
   return (
-    <div className={isTeam ? "site team-site" : "site"}>
-      {isTeam ? (
-        <>
-          <div className="team-space">
-            <Starfield showSatellite={false} />
-          </div>
-          <div className="nx-home team-menu">
-            <HomeHeader showWordmark />
-          </div>
-        </>
-      ) : (
-        <header className="site-header">
-          <Link className="brand" to="/">
-            Nexus
-          </Link>
-          <Navigation />
-        </header>
-      )}
+    <div className="nx-home" ref={root}>
+      <HomeHeader showWordmark />
       <main id="nx-main" tabIndex={-1}>
-        <Outlet />
+        <Suspense fallback={<div className="nx-page-wait" />}>
+          <Outlet />
+        </Suspense>
       </main>
-      {isTeam ? (
-        <TeamFooter />
-      ) : (
-        <footer className="site-footer">Nexus Space-Tech Club · MUJ</footer>
-      )}
+      <HomeFooter />
     </div>
   );
 }

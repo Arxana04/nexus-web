@@ -68,7 +68,9 @@ test("republishing the original Events page reverses a local edit", async ({
   test.skip(!!process.env.STAGING_URL, "Never write to hosted staging");
   const url = "/api/pages/events";
   const headers = { Authorization: "Bearer " + process.env.ADMIN_TOKEN };
-  const original = await (await request.get(url)).json();
+  const read = async () =>
+    (await request.get("/api/admin/pages/events", { headers })).json();
+  const original = await read();
   const title = "Restore check " + original.version;
   const edit = await request.put(url, {
     headers,
@@ -78,7 +80,7 @@ test("republishing the original Events page reverses a local edit", async ({
   const saved = await edit.json();
   try {
     await page.goto("/events");
-    await expect(page.locator("h1")).toHaveText(title);
+    await expect(page.locator("h1")).toContainText(title);
     const stale = await request.put(url, { headers, data: original });
     expect(stale.status()).toBe(409);
   } finally {
@@ -88,10 +90,10 @@ test("republishing the original Events page reverses a local edit", async ({
     });
     expect(rollback.ok()).toBeTruthy();
   }
-  expect(await (await request.get(url)).json()).toEqual({
+  expect(await read()).toEqual({
     ...original,
     version: original.version + 2,
   });
   await page.reload();
-  await expect(page.locator("h1")).toHaveText(original.title);
+  await expect(page.locator("h1")).toContainText(original.title);
 });

@@ -1,5 +1,5 @@
-import { Instruments } from "./decorations/Instruments.jsx";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SectionHead } from "../../components/PageHero.jsx";
 import { OrbitalGuides } from "./OrbitalGuides.jsx";
 import "./committees.css";
 // Label anchors in the same 420 × 360 coordinates as the fixed star map.
@@ -291,6 +291,15 @@ export default function Committees() {
   const [selected, setSelected] = useState(0);
   const [preview, setPreview] = useState(null);
   const active = preview ?? selected;
+  const section = useRef(null);
+  // Looping lines only move while the map is on screen.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      section.current?.toggleAttribute("data-live", entry.isIntersecting),
+    );
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, []);
 
   const team = teams[active];
   function controls(index) {
@@ -312,78 +321,93 @@ export default function Committees() {
     };
   }
   return (
-    <section className="committees panel" id="committees">
-      <Instruments variant="network" />
-      <h2>The Committees</h2>
-      <div className="team-layout">
-        <div className="team-track">
-          <span
-            className="team-cursor"
-            aria-hidden="true"
-            style={{ top: ((active + 0.5) / teams.length) * 100 + "%" }}
-          />
-          <span
-            key={active}
-            className="track-transmission"
-            aria-hidden="true"
-          />
-          <ol className="team-list">
-            {teams.map(({ name }, index) => {
-              const number = index + 1;
-              return (
-                <li key={name}>
-                  <button
-                    type="button"
-                    {...controls(index)}
-                    className={active === index ? "is-lit" : undefined}
-                  >
-                    <span className="team-dot" aria-hidden="true" />
-                    <span className="team-number" aria-hidden="true">
-                      {String(number).padStart(2, "0")}
-                    </span>
-                    <span>
-                      {name.replace(" Team", "").replace(" and ", " & ")}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        <Constellation active={active} controls={controls} />
-
-        <aside
-          className="team-details"
-          id="team-details"
-          aria-live="polite"
-          aria-atomic="true"
+    <section
+      className="nx-section committees"
+      id="committees"
+      aria-labelledby="committees-title"
+      ref={section}
+    >
+      <div className="nx-wrap">
+        <SectionHead
+          id="committees-title"
+          index="03"
+          label="Nine teams, one orbit"
+          title="Committees"
         >
-          <div key={active} className="node-readout">
-            <small>
-              NX // NODE {number(active)} <span aria-hidden="true">[+]</span>
-            </small>
-            {/* Share a grid cell so longer descriptions never move the panel. */}
-            <div className="node-copy">
-              {teams.map((entry, i) => (
-                <div key={entry.name} aria-hidden={i !== active}>
-                  <h3>{label(entry)}</h3>
-                  <p>{entry.description}</p>
-                </div>
-              ))}
-            </div>
-            <div className="node-meta" aria-hidden="true">
-              <span>{classification(team)}</span>
-              <span>
-                {number(active)} / {number(teams.length - 1)}
-              </span>
-            </div>
-            <Spectrum />
-            <div className="node-meta" aria-hidden="true">
-              <span>Constellation link</span>
-              <span>{active === selected ? "Node selected" : "Preview"}</span>
-            </div>
+          <p className="nx-lede" data-reveal>
+            Pick a star, or a name from the list, to see what that team does.
+          </p>
+        </SectionHead>
+        <div className="team-layout">
+          <div className="team-track">
+            <span
+              className="team-cursor"
+              aria-hidden="true"
+              style={{ top: ((active + 0.5) / teams.length) * 100 + "%" }}
+            />
+            <span
+              key={active}
+              className="track-transmission"
+              aria-hidden="true"
+            />
+            <ol className="team-list">
+              {teams.map(({ name }, index) => {
+                const number = index + 1;
+                return (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      {...controls(index)}
+                      className={active === index ? "is-lit" : undefined}
+                    >
+                      <span className="team-dot" aria-hidden="true" />
+                      <span className="team-number" aria-hidden="true">
+                        {String(number).padStart(2, "0")}
+                      </span>
+                      <span>
+                        {name.replace(" Team", "").replace(" and ", " & ")}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
-        </aside>
+          <Constellation active={active} controls={controls} />
+
+          <aside
+            className="team-details"
+            id="team-details"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div key={active} className="node-readout">
+              <small>
+                NX // NODE {number(active)} <span aria-hidden="true">[+]</span>
+              </small>
+              {/* Share a grid cell so longer descriptions never move the panel. */}
+              <div className="node-copy">
+                {teams.map((entry, i) => (
+                  <div key={entry.name} aria-hidden={i !== active}>
+                    <h3>{label(entry)}</h3>
+                    <p>{entry.description}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="node-meta" aria-hidden="true">
+                <span>{classification(team)}</span>
+                <span>
+                  {number(active)} / {number(teams.length - 1)}
+                </span>
+              </div>
+              <Spectrum />
+              <div className="node-meta" aria-hidden="true">
+                <span>Constellation link</span>
+                <span>{active === selected ? "Node selected" : "Preview"}</span>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
   );

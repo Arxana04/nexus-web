@@ -41,7 +41,7 @@ class Page(BaseModel):
     images: list[int | Annotated[str, Field(max_length=1500000)] | None] = Field(
         default_factory=list, max_length=100
     )
-    details: list[dict] = Field(default_factory=list, max_length=100)
+    details: list[dict] | None = Field(default=None, max_length=100)
     version: int = Field(ge=1, le=2147483647)
 
 

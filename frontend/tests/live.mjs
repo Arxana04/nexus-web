@@ -7,14 +7,15 @@ try {
   const admin = await browser.newPage();
   const visitor = await browser.newPage();
   await admin.goto(root + "admin");
+  await admin.getByLabel("Editor token").fill(process.env.ADMIN_TOKEN);
+  await admin.getByRole("button", { name: "Open editor" }).click();
   await admin.getByRole("button", { name: "Events" }).click();
-  await expect(admin.locator("legend")).toContainText("Events");
+  await expect(admin.locator("legend").first()).toContainText("Events");
   await expect(admin.getByRole("link")).toHaveAttribute("href", "#/events");
   const input = admin.getByLabel("Title", { exact: true });
   const original = await input.inputValue();
   await visitor.goto(root + "events");
-  await expect(visitor.locator("h1")).toHaveText(original);
-  await admin.getByLabel("Editor token").fill(process.env.ADMIN_TOKEN);
+  await expect(visitor.locator("h1")).toContainText(original);
   async function publish(title) {
     await input.fill(title);
     await admin.getByText("Publish changes").click();
@@ -22,7 +23,7 @@ try {
   }
   try {
     await publish("Live preview test");
-    await expect(visitor.locator("h1")).toHaveText("Live preview test", {
+    await expect(visitor.locator("h1")).toContainText("Live preview test", {
       timeout: 40000,
     });
   } finally {

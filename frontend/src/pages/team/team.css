@@ -1,0 +1,249 @@
+/* Hero: the night side of Earth from Home, seen from the other side. */
+
+.nx-team-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 55%);
+}
+
+.nx-team-globe {
+  position: absolute;
+  top: 50%;
+  left: -30%;
+  width: 160%;
+  aspect-ratio: 1;
+  background: linear-gradient(#0d427c70, #020910 9%);
+  border-radius: 50%;
+  box-shadow:
+    0 -3px 18px #298cff,
+    inset 0 4px 10px #83d7ff;
+}
+
+.nx-team-sat {
+  position: absolute;
+  top: 15%;
+  right: 7%;
+  width: min(32vw, 460px);
+  filter: brightness(0.86) saturate(0.75);
+  animation: nx-team-drift 11s ease-in-out infinite alternate;
+}
+
+@keyframes nx-team-drift {
+  from {
+    transform: rotate(6deg);
+  }
+  to {
+    transform: translateY(16px) rotate(10deg);
+  }
+}
+
+/* Leadership */
+
+.nx-leaders {
+  background: var(--bg);
+}
+
+.nx-leader-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px clamp(14px, 1.8vw, 26px);
+}
+
+.nx-leader figure {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: border-color 0.4s;
+}
+
+.nx-leader img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08) brightness(0.9);
+  transition:
+    filter 0.6s var(--ease),
+    transform 0.9s var(--ease);
+}
+
+.nx-leader-n {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: #c9d5df;
+  font-size: 10px;
+}
+
+.nx-leader h3 {
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.nx-leader p {
+  margin-top: 6px;
+  color: var(--cyan);
+  font-size: 15px;
+}
+
+/* Until a photo is uploaded, a person is shown by their initials. */
+
+.nx-monogram {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  container-type: size;
+  color: #e9f6ff;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  background:
+    radial-gradient(
+      90% 70% at 80% 8%,
+      rgba(60, 200, 255, 0.2),
+      transparent 70%
+    ),
+    radial-gradient(80% 60% at 10% 100%, rgba(47, 107, 255, 0.16), transparent),
+    #08090c;
+}
+
+.nx-leader .nx-monogram {
+  font-size: clamp(3rem, 6.4vw, 6rem);
+}
+
+.nx-monogram svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: rgba(140, 215, 255, 0.3);
+  stroke-width: 0.6;
+}
+
+.nx-monogram ellipse {
+  transform: rotate(-24deg);
+  transform-origin: center;
+  transition: transform 1.4s var(--ease);
+}
+
+@media (hover: hover) {
+  .nx-leader:hover figure {
+    border-color: rgba(60, 200, 255, 0.55);
+  }
+
+  .nx-leader:hover img {
+    filter: none;
+    transform: scale(1.03);
+  }
+
+  .nx-leader:hover ellipse,
+  .nx-crew li:hover ellipse {
+    transform: rotate(156deg);
+  }
+}
+
+/* Crew */
+
+.nx-crew-section {
+  background: var(--bg2);
+}
+
+.nx-crew {
+  border-top: 1px solid var(--line2);
+}
+
+.nx-crew-row {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 16px 40px;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-crew-row h3 {
+  color: var(--dim);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.nx-crew ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+}
+
+.nx-crew li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(1.2rem, 2.1vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.nx-crew-face {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+}
+
+.nx-crew-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nx-crew-face .nx-monogram {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 700px) {
+  .nx-leader-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .nx-team-sat {
+    top: 150px;
+    right: 4%;
+    width: min(40vw, 300px);
+    opacity: 0.8;
+  }
+
+  .nx-team-sky {
+    mask-image: none;
+    opacity: 0.75;
+  }
+
+  .nx-crew-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .nx-crew ul {
+    display: grid;
+  }
+
+  .nx-crew-face {
+    width: 46px;
+    height: 46px;
+  }
+}

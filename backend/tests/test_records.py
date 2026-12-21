@@ -121,3 +121,15 @@ def test_details_belong_to_matching_collections(client):
     assert publish(client, "team", ["One", "Two"], [MEMBER]).status_code == 422
     assert publish(client, "about", ["One"], [{"role": "x"}]).status_code == 422
     assert client.get("/api/admin/pages/unknown", headers=AUTH).status_code == 404
+
+
+def test_every_entry_can_be_deleted(client):
+    assert publish(client, "projects", ["Only"], [PROJECT]).is_success
+    page = client.get("/api/admin/pages/projects", headers=AUTH).json()
+    page |= {"items": [], "images": []}
+    # An old editor sends no details, so it cannot clear them by accident.
+    without = {key: value for key, value in page.items() if key != "details"}
+    url = "/api/pages/projects"
+    assert client.put(url, json=without, headers=AUTH).status_code == 422
+    assert client.put(url, json=page | {"details": []}, headers=AUTH).is_success
+    assert client.get(url).json()["items"] == []

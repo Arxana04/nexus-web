@@ -88,31 +88,30 @@ export function useReveal(rootRef, deps = []) {
     if (!root) return;
     root.classList.add("nx-js");
     const show = (el) => el.classList.add("is-in");
-    if (reducedMotion() || !("IntersectionObserver" in window)) {
-      root.querySelectorAll("[data-reveal]").forEach(show);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
-            show(e.target);
-            io.unobserve(e.target);
-          }
-      },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0 },
-    );
+    const still = reducedMotion() || !("IntersectionObserver" in window);
+    const io = still
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const e of entries)
+              if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
+                show(e.target);
+                io.unobserve(e.target);
+              }
+          },
+          { rootMargin: "0px 0px -6% 0px", threshold: 0 },
+        );
     const watch = () =>
       root
         .querySelectorAll("[data-reveal]:not(.is-in)")
-        .forEach((el) => io.observe(el));
+        .forEach((el) => (still ? show(el) : io.observe(el)));
     watch();
     // Content that renders later (API data, re-renders) must be observed too,
     // or it would stay invisible.
     const mo = new MutationObserver(watch);
     mo.observe(root, { childList: true, subtree: true });
     return () => {
-      io.disconnect();
+      io?.disconnect();
       mo.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -30,7 +30,6 @@ uniform float uHover;
 uniform float uIntro;
 uniform float uRadius;
 uniform float uMotion;
-uniform bool uPortrait;
 
 const float GLYPHS = 32.0;
 const float RAMP = 10.0;
@@ -59,7 +58,7 @@ void main(){
   vec2 samplePx=center-d*lens*.32;
 
   vec4 L=logoAt(samplePx);
-  float cover=uPortrait ? dot(L.rgb,vec3(.299,.587,.114)) : L.a;
+  float cover=L.a;
   float h=hash(cid);
 
   vec2 mid=uRect.xy+uRect.zw*.5;
@@ -91,15 +90,6 @@ void main(){
   float reveal=smoothstep(.15,.9,lens)*.92*settle;
   col=mix(col,crisp.rgb*crisp.a,reveal*step(.01,crisp.a));
 
-  // Keep faces legible through the glyphs and reveal full colour inside the lens.
-  if(uPortrait){
-    vec3 base=logoAt(frag).rgb;
-    float gray=dot(base,vec3(.299,.587,.114));
-    vec3 cool=mix(gray*vec3(.65,.84,1.),base,.22);
-    vec3 matrix=cool*.52+col*vec3(.38,.82,1.)+g*vec3(.08,.27,.36);
-    gl_FragColor=vec4(mix(matrix,crisp.rgb,reveal),1.);
-    return;
-  }
   float a=clamp(max(col.r,max(col.g,col.b)),0.,1.);
   gl_FragColor=vec4(col,a);
 }`;
@@ -164,7 +154,6 @@ export default function LogoMatrix({
   src = wordmarkUrl,
   aspect = 1336 / 194,
   cols = 170,
-  portrait = false,
 }) {
   const canvasRef = useRef(null);
   const statusRef = useRef(onStatus);
@@ -201,7 +190,6 @@ export default function LogoMatrix({
       return;
     }
     gl.useProgram(program);
-    gl.uniform1i(gl.getUniformLocation(program, "uPortrait"), portrait ? 1 : 0);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -291,7 +279,7 @@ export default function LogoMatrix({
       gl.uniform2fv(u.uMouse, state.mouse);
       gl.uniform1f(u.uHover, state.hover);
       gl.uniform1f(u.uIntro, intro);
-      gl.uniform1f(u.uRadius, state.rect[2] * (portrait ? 0.43 : 0.16));
+      gl.uniform1f(u.uRadius, state.rect[2] * 0.16);
       gl.uniform1f(u.uMotion, motion);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -337,7 +325,6 @@ export default function LogoMatrix({
     const onVisibility = () => !document.hidden && start();
 
     const img = new Image();
-    if (portrait) img.crossOrigin = "anonymous";
     img.decoding = "async";
     img.src = src;
     Promise.all([
@@ -354,7 +341,7 @@ export default function LogoMatrix({
         state.textures.push(texture(gl, makeAtlas(), true));
         gl.uniform1i(u.uLogo, 0);
         gl.uniform1i(u.uAtlas, 1);
-        state.introStart = performance.now() + (portrait ? -2750 : 250);
+        state.introStart = performance.now() + 250;
         layout();
         ro.observe(host);
         ro.observe(slot);
@@ -381,11 +368,8 @@ export default function LogoMatrix({
       state.textures.forEach((t) => gl.deleteTexture(t));
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
-      // Release offscreen portrait contexts before the browser evicts the globe.
-      if (portrait && !canvas.isConnected)
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [hostRef, slotRef, src, aspect, cols, portrait]);
+  }, [hostRef, slotRef, src, aspect, cols]);
 
   return <canvas ref={canvasRef} className="nx-matrix" aria-hidden="true" />;
 }

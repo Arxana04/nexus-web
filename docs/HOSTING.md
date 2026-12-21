@@ -36,3 +36,5 @@ Shared environments require Google. Keep ALLOW_LOCAL_TOKEN unset and remove ADMI
 4. Set `EDITOR_READ_ONLY=0` and restart. Verify the old session is rejected if revoked, then sign in as owner and review Access & logs. Remove the previous owner’s membership if ownership changed. For a changed Google subject, remove and re-grant the member after verifying their account.
 
 Revision 004 allows ten Google sign-in attempts per client IP in the minute starting with the first attempt. Workers share PostgreSQL counters keyed by a hash of the address. Failed verifications count too. A 429 response supplies Retry-After in seconds. Clients on a shared network can share the limit. Only trust forwarded addresses from a verified proxy. Check independent limits from two networks on staging. Downgrading to 003 discards only throttle counters.
+
+Revision 005 stores event, project and team fields beside each entry. Existing entries keep their text and photos. Deploy the backend before the frontend, because the new editor needs `/api/admin/pages`. Back up first: downgrading to 004 drops these fields and makes archived entries public again.

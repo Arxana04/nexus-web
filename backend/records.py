@@ -103,6 +103,8 @@ SCHEMAS = {"events": Event, "projects": Project, "team": Member}
 
 def check_details(slug, entries, details, previous):
     """Validate one record per entry and return compact values to store."""
+    if details == [] and not entries:
+        return []  # The editor deleted every entry.
     if not details:
         # An editor that does not know about records must not erase them or
         # bring archived entries back.

@@ -1,0 +1,138 @@
+.nx-do {
+  border-top: 1px solid var(--line2);
+}
+
+.nx-do li {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 28px;
+  align-items: baseline;
+  padding: clamp(22px, 3vw, 38px) 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-do span {
+  color: var(--cyan);
+}
+
+.nx-do p {
+  max-width: 28ch;
+  font-size: clamp(1.5rem, 3.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.nx-areas {
+  background: var(--bg2);
+}
+
+.nx-areas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.nx-areas-grid li {
+  display: grid;
+  align-content: space-between;
+  gap: 56px;
+  min-height: 280px;
+  padding: clamp(20px, 2.4vw, 34px);
+  background: linear-gradient(200deg, rgba(60, 200, 255, 0.1), transparent 46%)
+    0 0 / 100% 200% no-repeat;
+  background-position: 0 100%;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-areas-grid h3 {
+  max-width: 12ch;
+  font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.nx-areas-grid p {
+  color: var(--dim);
+  font-size: 15px;
+}
+
+.nx-record {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: clamp(24px, 3.4vw, 52px);
+  align-items: start;
+  margin-top: 24px;
+  padding-top: 34px;
+  border-top: 3px double var(--ink);
+}
+
+.nx-record figure {
+  aspect-ratio: 9 / 7;
+}
+
+.nx-record figure img {
+  object-position: 50% 26%;
+}
+
+.nx-record dl > div,
+.nx-record li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(18, 19, 23, 0.2);
+}
+
+.nx-record :is(dl > div, li):first-child {
+  padding-top: 0;
+}
+
+.nx-record :is(dt, span) {
+  color: var(--ink-dim);
+  font-size: 10.5px;
+}
+
+.nx-record :is(dd, p) {
+  font-family: var(--f-serif);
+  font-size: 1.35rem;
+  line-height: 1.12;
+}
+
+@media (max-width: 1100px) {
+  .nx-record {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .nx-record figure {
+    grid-column: 1 / -1;
+    aspect-ratio: 2 / 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .nx-areas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nx-do li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .nx-areas-grid,
+  .nx-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nx-areas-grid li {
+    gap: 28px;
+    min-height: 0;
+  }
+}

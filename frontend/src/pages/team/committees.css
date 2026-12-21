@@ -37,7 +37,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  color: var(--aqua);
+  color: var(--cyan);
 }
 .star-control {
   position: absolute;
@@ -171,18 +171,16 @@
   color: white;
   text-shadow: 0 0 12px #abc6ff88;
 }
-.team-site .committees {
-  display: block;
-  padding: 4% 3% 6%;
+.committees {
+  background:
+    radial-gradient(50% 60% at 55% 55%, rgba(47, 107, 255, 0.1), transparent),
+    var(--bg);
   --accent: #acccfa;
   --accent-strong: #258fff;
   --indigo: #032f58;
   --silver: #d2ddf0;
   --title: var(--f-display);
   --mono: var(--f-mono);
-}
-.team-site .committees h2 {
-  margin: 0 0 2rem 1.65em;
 }
 .team-details {
   padding: clamp(16px, 1.8vw, 28px);
@@ -199,7 +197,7 @@
   font: 400 clamp(14px, 1.1vw, 17px)/1.5 var(--title);
 }
 .team-details h3 {
-  font: 600 clamp(21px, 2vw, 30px)/1.12 var(--tech);
+  font: 600 clamp(21px, 2vw, 30px)/1.12 var(--f-display);
   color: white;
   margin: 12px 0;
 }
@@ -207,7 +205,7 @@
   font: 12px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--aqua);
+  color: var(--cyan);
 }
 @media (max-width: 1040px) {
   .team-layout {
@@ -227,13 +225,6 @@
   }
   .team-track {
     grid-row: 2;
-  }
-  .team-site .committees {
-    padding: 32px 5%;
-  }
-  .team-site .committees h2 {
-    margin: 0 0 0 1.4em;
-    font-size: clamp(18px, 5.7vw, 25px);
   }
   .team-sky {
     width: min(76%, 260px);
@@ -331,8 +322,8 @@
   top: 2px;
   width: clamp(6px, 1vw, 14px);
   height: 5px;
-  border-block-start: 1px solid var(--aqua);
-  border-inline-end: 1px solid var(--aqua);
+  border-block-start: 1px solid var(--cyan);
+  border-inline-end: 1px solid var(--cyan);
   transform: skew(-40deg);
   opacity: 0.7;
 }
@@ -340,7 +331,7 @@
   top: 0;
   height: 10%;
   width: 2px;
-  background: linear-gradient(transparent, var(--aqua));
+  background: linear-gradient(transparent, var(--cyan));
 }
 .team-details {
   position: relative;
@@ -413,13 +404,13 @@
   letter-spacing: 0.05em;
 }
 .node-meta span:last-child {
-  color: var(--aqua);
+  color: var(--cyan);
 }
 .node-spectrum {
   display: block;
   width: 100%;
   height: 25px;
-  stroke: var(--aqua);
+  stroke: var(--cyan);
   fill: none;
   margin: 4px 0;
 }
@@ -465,10 +456,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .committees:has(.instruments-network.in-view) .celestial-ring {
+  .committees[data-live] .celestial-ring {
     animation: nx-track-sweep 68s linear infinite;
   }
-  .committees:has(.instruments-network.in-view) .lock-outer {
+  .committees[data-live] .lock-outer {
     animation:
       node-appear 0.25s 0.2s backwards,
       nx-track-sweep 30s linear infinite;
@@ -487,7 +478,7 @@
   }
   .node-transmissions {
     display: block;
-    stroke: var(--aqua);
+    stroke: var(--cyan);
   }
   .node-packet {
     animation: link-pass 0.44s 0.2s linear both;
@@ -518,9 +509,18 @@
   .wave-marker {
     animation: nx-orbital-pass 6s linear infinite;
   }
-  .committees:not(:has(.instruments-network.in-view))
-    :is(.node-packet, .wave-marker) {
+  .committees:not([data-live]) :is(.node-packet, .wave-marker) {
     animation-play-state: paused;
+  }
+}
+@keyframes nx-orbital-pass {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes nx-track-sweep {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes acquire {
@@ -570,7 +570,7 @@
 }
 @keyframes node-number {
   from {
-    color: var(--aqua);
+    color: var(--cyan);
     text-shadow: 0 0 8px currentColor;
   }
 }

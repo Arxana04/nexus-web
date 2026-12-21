@@ -1,0 +1,203 @@
+/* Shared by every page that uses SiteLayout. Tokens come from home.css. */
+
+.nx-page-wait {
+  min-height: 100vh;
+}
+
+.nx-page-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 64px;
+  min-height: min(84svh, 800px);
+  padding: 92px 0 clamp(56px, 8vh, 88px);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg0);
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-page-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -2;
+  width: min(72%, 1200px);
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  mask-image:
+    linear-gradient(90deg, transparent 4%, #000 62%),
+    linear-gradient(180deg, transparent, #000 26% 58%, transparent 98%);
+  mask-composite: intersect;
+  animation: nx-photo-in 1.6s var(--ease) backwards;
+}
+
+@keyframes nx-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+.nx-page-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 14px;
+  color: var(--dim);
+  font-size: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.nx-page-hud p {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.nx-page-hud span {
+  color: var(--text);
+}
+
+.nx-page-hud time {
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-page-hud p:last-child {
+  text-align: right;
+}
+
+.nx-page-intro {
+  display: grid;
+  gap: 24px;
+}
+
+.nx-page-intro .nx-kicker {
+  margin-bottom: 0;
+}
+
+/* The kicker box is for its number only, not for text inside Scramble. */
+.nx-kicker span + span,
+.nx-kicker span + span span {
+  padding: 0;
+  color: inherit;
+  border: 0;
+}
+
+.nx-page-title {
+  max-width: 11ch;
+  font-size: clamp(3.2rem, 9.4vw, 8.6rem);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  animation: nx-rise 0.9s 0.1s var(--ease) backwards;
+}
+
+.nx-page-title em {
+  padding-right: 0.04em;
+  font-family: var(--f-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #d7f3ff, var(--cyan) 60%, #8fb0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nx-stop::after {
+  content: ".";
+  color: var(--cyan);
+  font-style: normal;
+}
+
+.nx-page-lede {
+  max-width: 50ch;
+  color: #bdbdc6;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  text-wrap: pretty;
+  animation: nx-rise 0.9s 0.22s var(--ease) backwards;
+}
+
+.nx-page-intro .nx-actions {
+  animation: nx-rise 0.9s 0.34s var(--ease) backwards;
+}
+
+.nx-page-credit {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 16px;
+  color: #8d8d97;
+  font-size: 9.5px;
+}
+
+/* Empty lists get a real section, not a line of grey text. */
+
+.nx-empty {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: clamp(28px, 5vw, 64px);
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(60, 200, 255, 0.09), transparent),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.nx-empty h3 {
+  max-width: 22ch;
+  font-size: clamp(1.6rem, 3.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.nx-empty p:not(.nx-mono) {
+  max-width: 52ch;
+  color: var(--dim);
+}
+
+.nx-empty > .nx-mono {
+  color: var(--cyan);
+}
+
+.nx-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  color: var(--cyan);
+  font-size: 10px;
+  border: 1px solid rgba(60, 200, 255, 0.35);
+  border-radius: 999px;
+}
+
+@media (max-width: 900px) {
+  .nx-page-hero {
+    min-height: min(84svh, 720px);
+    padding-top: 80px;
+  }
+
+  .nx-page-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nx-page-hud p:nth-child(2),
+  .nx-page-hud p:nth-child(3) {
+    display: none;
+  }
+
+  .nx-page-photo {
+    width: 100%;
+    opacity: 0.5;
+    mask-image: linear-gradient(180deg, #000 0 14%, transparent 78%);
+  }
+}
+
+@media (max-width: 560px) {
+  .nx-page-credit {
+    right: auto;
+    left: var(--gutter);
+    max-width: calc(100% - 2 * var(--gutter));
+  }
+}

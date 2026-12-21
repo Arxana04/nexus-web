@@ -1,4 +1,94 @@
-import { editingEnabled, pageUrl } from "./api.js";
+import { editingEnabled, imageUrl, pageUrl } from "./api.js";
+import amongUs from "../pages/home/assets/events/among-us.webp";
+import sherlock from "../pages/home/assets/events/sherlock.webp";
+import upsideDown from "../pages/home/assets/events/upside-down-banner.webp";
+
+const people = (group, entries) =>
+  entries.map(([name, role]) => [name, { role, group }]);
+const finance = "Finance and Registration & Sponsorship and Curation";
+
+const roster = [
+  ...people("executive", [
+    ["Aaroh Sinha", "President"],
+    ["Vedant Mohan Sharma", "Vice President"],
+    ["Renesh Balaji Lachireddy", "Technical Secretary"],
+    ["Maulik Sharma", "General Secretary"],
+    ["Eeshaan Singh", "Managing Director"],
+    ["Shrikar Chennamsetty", "Events Director"],
+    ["Saket Sharma", "Creative Director"],
+    ["Rahul Kumawat", "Treasurer"],
+  ]),
+  ...people("core", [
+    ["Tejas Narula", "TechOps Lead"],
+    ["Kavyansh", "Finance Head"],
+  ]),
+  ...people("head", [
+    ["Labya Chandrakar", "Events"],
+    ["Aryan Tyagi", "Events"],
+    ["Lakshita", "Events"],
+    ["Reneeka Sharma", "Events"],
+    ["Dishi", "Events"],
+    ["Prachi", "Events"],
+    ["Rashi", "Marketing"],
+    ["Preksha Jain", finance],
+    ["Aditya Sarkar", finance],
+    ["Sarvagya Singh", "Operations & Logistics"],
+    ["Devpriy", "Operations & Logistics"],
+    ["Dhruv", "Operations & Logistics"],
+    ["Ridhima Gupta", "Social Media"],
+    ["Anwesha", "Graphic Design"],
+    ["Kaustav Paul", "Web Development"],
+    ["Shaaz Adil", "Web Development"],
+    ["Kaustav", "Web Development"],
+  ]),
+];
+
+/** Taken from @nexus_muj posts, like the Dispatch on the home page. */
+const events = [
+  [
+    "Sherlock Holmes: A Tech Mystery",
+    {
+      starts_at: "2026-10-10T12:00+05:30",
+      ends_at: "2026-10-10T18:00+05:30",
+      venue: "AB1 lobby",
+      summary:
+        "Clues, codes and secrets. Teams followed a trail of technical puzzles to close the case. Part of TechIdeate ’26 × Nexus, with a ₹15,000 prize pool.",
+    },
+    sherlock,
+  ],
+  [
+    "Among Us: Coded Chaos",
+    {
+      starts_at: "2026-10-09T12:00+05:30",
+      ends_at: "2026-10-09T18:00+05:30",
+      venue: "AB1 lobby",
+      summary:
+        "Deceive, discuss, decipher, survive. An afternoon of social deduction with code at its core. Part of TechIdeate ’26 × Nexus, with a ₹15,000 prize pool.",
+    },
+    amongUs,
+  ],
+  [
+    "Into the Upside Down",
+    {
+      starts_at: "2026-08-08",
+      venue: "AB1, ground floor",
+      summary:
+        "Our Stranger Things-inspired treasure hunt. Teams of one to four raced to crack codes and escape before the gate closed, for a ₹10,000 prize pool.",
+    },
+    upsideDown,
+  ],
+];
+
+const collection = (entries) => ({
+  items: entries.map(([text]) => text),
+  details: entries.map(([, detail]) => detail),
+  images: entries.map(([, , image]) => image ?? null),
+});
+
+/**
+ * Copy shown until an editor publishes a page, and whenever the API cannot be
+ * reached. The editor starts from it too, so nothing is typed twice.
+ */
 export const fallbackContent = {
   home: {
     title: "Nexus · Satellite & Space-Tech Club",
@@ -14,161 +104,30 @@ export const fallbackContent = {
   about: {
     title: "About Nexus",
     description:
-      "Learn about our club, community, and work in space technology.",
-    items: [],
+      "We are the satellite and space-tech chapter of Manipal University Jaipur. We want space to feel less like something you watch and more like something you work on.",
+    items: [
+      "Run original events, from treasure hunts to code-driven mysteries",
+      "Explore satellites, ground stations and the data they send back",
+      "Meet students who like the same questions you do",
+    ],
   },
   projects: {
-    title: "Projects & Missions",
+    title: "Built to leave the ground",
     description:
-      "Explore the CubeSats, sounding rockets, autonomous rovers, and ground systems engineered by student sub-teams at MUJ.",
-    items: [
-      {
-        id: "nx-01",
-        code: "NX-01 · CUBESAT",
-        category: "cubesat",
-        title: "Project Horizon 1U",
-        subtitle: "520 km SSO · 14 Members",
-        summary:
-          "MUJ’s flagship 1U CubeSat technology demonstrator validating radiation-tolerant onboard telemetry, UHF/VHF beacon downlinks, and spring-hinged solar deployment.",
-        status: "Active",
-        meta: "2025–27 · 14 Leads",
-        link: "https://github.com/Nexus-Web-Development",
-        linkLabel: "View Repository",
-        featured: true,
-        specs: [
-          { label: "Form Factor", value: "1U (10×10×11.3 cm)" },
-          { label: "Mass Budget", value: "1.28 kg" },
-          { label: "Downlink", value: "437.4 MHz UHF" },
-          { label: "Orbit Target", value: "520 km SSO" },
-          { label: "Cohort", value: "2025–27" },
-          { label: "Sub-Team", value: "14 Members" },
-        ],
-      },
-      {
-        id: "nx-02",
-        code: "NX-02 · PROPULSION",
-        category: "propulsion",
-        title: "Garuda-I Sounding Rocket",
-        subtitle: "Solid Motor · 3.2 km Target Apogee",
-        summary:
-          "Composite fiberglass airframe with dual-deployment drogue/main recovery and custom LoRa flight telemetry.",
-        status: "Active",
-        meta: "2025–26 · 12 Leads",
-        specs: [
-          { label: "Target Apogee", value: "3.2 km AGL" },
-          { label: "Airframe", value: "Fiberglass Composite" },
-          { label: "Recovery", value: "Dual-Deploy Drogue/Main" },
-          { label: "Avionics", value: "Dual-IMU + Baro" },
-          { label: "Cohort", value: "2025–26" },
-          { label: "Sub-Team", value: "12 Members" },
-        ],
-      },
-      {
-        id: "nx-03",
-        code: "NX-03 · GROUND",
-        category: "ground",
-        title: "Jaipur Ground Station",
-        subtitle: "UHF/VHF Yagi · Automated Rotor",
-        summary:
-          "Campus rooftop azimuth-elevation tracking station decoding live NOAA weather imagery and amateur passes.",
-        status: "Active",
-        meta: "2025–26 · 8 Leads",
-        specs: [
-          { label: "Bands", value: "145 MHz / 435 MHz" },
-          { label: "Tracking", value: "Az-El Automated Rotor" },
-          { label: "SDR Frontend", value: "RTL-SDR & HackRF" },
-          { label: "Uptime", value: "24/7 Campus Roof" },
-          { label: "Cohort", value: "2025–26" },
-          { label: "Sub-Team", value: "8 Members" },
-        ],
-      },
-      {
-        id: "nx-04",
-        code: "NX-04 · ROVERS",
-        category: "rovers",
-        title: "Maru Rover Chassis",
-        subtitle: "6-Wheel Rocker-Bogie · ROS 2",
-        summary:
-          "Autonomous desert-terrain planetary rover featuring carbon-fiber suspension and stereo visual SLAM.",
-        status: "In Testing",
-        meta: "2026–27 · 15 Leads",
-        specs: [
-          { label: "Suspension", value: "6-Wheel Rocker-Bogie" },
-          { label: "Autonomy", value: "ROS 2 + Stereo SLAM" },
-          { label: "Chassis", value: "Carbon Fiber Tube" },
-          { label: "Drive", value: "6× Brushless Hub" },
-          { label: "Cohort", value: "2026–27" },
-          { label: "Sub-Team", value: "15 Members" },
-        ],
-      },
-      {
-        id: "nx-05",
-        code: "NX-05 · SOFTWARE",
-        category: "software",
-        title: "Astrolabe Flight OS",
-        subtitle: "Open-Source Telemetry Suite",
-        summary:
-          "Real-time mission control web console and RF packet decoder supporting all Nexus launch campaigns.",
-        status: "Active",
-        meta: "2026–27 · 6 Leads",
-        specs: [
-          { label: "Stack", value: "React + FastAPI" },
-          { label: "Protocols", value: "AX.25 / LoRa / MAVLink" },
-          { label: "Latency", value: "< 120 ms Local" },
-          { label: "License", value: "MIT Open Source" },
-          { label: "Cohort", value: "2026–27" },
-          { label: "Sub-Team", value: "6 Members" },
-        ],
-      },
-      {
-        id: "nx-06",
-        code: "NX-06 · CUBESAT",
-        category: "cubesat",
-        title: "Vayu CanSat Mk.II",
-        subtitle: "Atmospheric Descent Probe",
-        summary:
-          "725 g soda-can payload logging barometric pressure, IMU orientation, and CO₂ concentration during descent.",
-        status: "Completed",
-        meta: "2024–25 · 7 Leads",
-        specs: [
-          { label: "Mass", value: "725 g" },
-          { label: "Drop Altitude", value: "1.0 km" },
-          { label: "Sensors", value: "BME280 + SCD40 + IMU" },
-          { label: "Outcome", value: "Flight Qualified" },
-          { label: "Cohort", value: "2024–25" },
-          { label: "Sub-Team", value: "7 Members" },
-        ],
-      },
-      {
-        id: "nx-07",
-        code: "NX-07 · CUBESAT",
-        category: "cubesat",
-        title: "Surya Solar Array Testbed",
-        subtitle: "Deployable Power Subsystem",
-        summary:
-          "Spring-loaded triple-junction photovoltaic wing bench-tested for 1U and 3U CubeSat power budgets.",
-        status: "In Testing",
-        meta: "2026–27 · 5 Leads",
-        specs: [
-          { label: "Cells", value: "Triple-Junction GaAs" },
-          { label: "Peak Output", value: "7.4 W" },
-          { label: "Release", value: "Nichrome Burn-Wire" },
-          { label: "Stage", value: "Thermal-Vac Prep" },
-          { label: "Cohort", value: "2026–27" },
-          { label: "Sub-Team", value: "5 Members" },
-        ],
-      },
-    ],
+      "What Nexus members design, code and test, from a first sketch to a finished build.",
+    items: [],
   },
   events: {
     title: "Events",
-    description: "Find workshops, talks, and upcoming club events.",
-    items: [],
+    description:
+      "Treasure hunts, tech mysteries, talks and workshops. See what is coming up and what you missed.",
+    ...collection(events),
   },
   team: {
-    title: "Team",
-    description: "Meet the people building and supporting the Nexus community.",
-    items: [],
+    title: "Meet the Team",
+    description:
+      "The students who plan the events, run the committees and keep Nexus in orbit.",
+    ...collection(roster),
   },
   contact: {
     title: "Contact us",
@@ -178,22 +137,45 @@ export const fallbackContent = {
   },
 };
 
+/** Descriptions seeded by the first migration, before anyone edits a page. */
+const seeds = {
+  home: "Welcome to Nexus, the space-tech community at Manipal University Jaipur.",
+  about: "Learn about our club, community, and work in space technology.",
+  projects: "Explore the projects and missions our members are working on.",
+  events: "Find workshops, talks, and upcoming club events.",
+  team: "Meet the people building and supporting the Nexus community.",
+  contact: "Get in touch with the Nexus Space-Tech Club.",
+};
+
+/** Replace untouched database seeds with the club's own starting copy. */
+export function withStarter(page, content) {
+  const untouched =
+    content.version === 1 ||
+    (!content.items.length && content.description === seeds[page]);
+  const base = { images: [], details: [], ...content };
+  return untouched ? { ...base, ...fallbackContent[page] } : base;
+}
+
+/** One object per entry: its name, photo and typed details. */
+export function entriesOf({ items, images = [], details = [] }) {
+  return items.map((title, index) => ({
+    ...details[index],
+    title,
+    image: imageUrl(images[index] ?? null),
+    key: index,
+  }));
+}
+
 export async function getPageContent(page) {
-  const fallback = fallbackContent[page];
-  if (!fallback) throw new Error(`Unknown page: ${page}`);
-  if (!editingEnabled) return fallback;
+  if (!fallbackContent[page]) throw new Error(`Unknown page: ${page}`);
+  if (!editingEnabled) return fallbackContent[page];
 
   try {
     const response = await fetch(pageUrl(page), { cache: "no-store" });
     if (!response.ok) return null;
-
     const content = await response.json();
-    return {
-      title: content.title ?? fallback.title,
-      description: content.description ?? fallback.description,
-      images: content.images ?? [],
-      items: Array.isArray(content.items) ? content.items : fallback.items,
-    };
+    if (!Array.isArray(content.items)) return null;
+    return withStarter(page, content);
   } catch {
     return null;
   }

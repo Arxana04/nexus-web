@@ -1,6 +1,6 @@
 /* Nexus home landing page. Every rule is scoped under .nx-home. */
 
-:is(.nx-home, .team-site) {
+.nx-home {
   --bg0: #000000;
   --bg: #050506;
   --bg2: #0b0b0e;
@@ -35,11 +35,6 @@
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-}
-
-.nx-home.team-menu {
-  min-height: 72px;
-  background: transparent;
 }
 
 .nx-home *,
@@ -327,14 +322,14 @@ html.nx-lock {
   line-height: 0;
 }
 
-.team-menu .nx-brand {
+.nx-brand.has-wordmark {
   display: flex;
   align-items: center;
   gap: 10px;
   width: fit-content;
 }
 
-.team-menu .nx-brand-mark {
+.has-wordmark .nx-brand-mark {
   width: 38px;
   height: 38px;
 }
@@ -2372,10 +2367,6 @@ html.nx-lock {
 }
 
 @media (max-width: 900px) {
-  .nx-home.team-menu {
-    min-height: 64px;
-  }
-
   .nx-header {
     grid-template-columns: auto 1fr;
     height: 64px;

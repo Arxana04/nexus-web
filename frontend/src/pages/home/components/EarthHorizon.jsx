@@ -313,7 +313,9 @@ export default function EarthHorizon({
     };
     canvas.addEventListener("webglcontextlost", onLoss);
 
+    // The day side barely shows at night, so skip its largest texture.
     const big =
+      !nightSide &&
       gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 &&
       Math.max(window.innerWidth, window.innerHeight) > 900;
     Promise.all([decode(big ? day4k : day2k), decode(nightUrl)])

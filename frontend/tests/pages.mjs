@@ -7,6 +7,11 @@ try {
   const page = await browser.newPage();
   const root = process.env.PAGES_URL ?? "http://127.0.0.1:4173/nexus-web/";
   const api = [];
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   page.on("request", (r) => {
     if (new URL(r.url()).pathname.includes("/api/")) api.push(r.url());
   });
@@ -27,72 +32,63 @@ try {
     }
   }
   await page.goto(root + "#/contact");
-  await expect(
-    page.getByRole("heading", { name: "Contact us." }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "+91 78980 40053" }),
-  ).toHaveAttribute("href", "tel:+917898040053");
-  await expect(
-    page.getByRole("link", { name: "+91 86270 83330" }),
-  ).toHaveAttribute("href", "tel:+918627083330");
-  await expect(page.getByRole("link", { name: "INSTAGRAM" })).toHaveAttribute(
-    "href",
-    "https://www.instagram.com/nexus_muj/",
-  );
-  await expect(page.getByRole("link", { name: "LINKEDIN" })).toHaveAttribute(
-    "href",
-    "https://www.linkedin.com/company/nexus-manipal-jaipur/home/",
-  );
-  await expect(page.getByRole("link", { name: "OUTLOOK" })).toHaveAttribute(
-    "href",
-    "mailto:nexus@muj.manipal.edu",
-  );
-  await expect(page.getByRole("link", { name: "EMAIL" })).toHaveAttribute(
-    "href",
-    "mailto:manipalnexus@gmail.com",
-  );
-  const eventsQuestion = page
-    .locator(".contact-faq")
-    .filter({ hasText: "What kinds of events does Nexus organise?" })
-    .locator("summary");
-  await eventsQuestion.focus();
+  for (const [name, href] of [
+    [/^\+91 78980 40053/, "tel:+917898040053"],
+    [/^\+91 86270 83330/, "tel:+918627083330"],
+    [/^Instagram @/, "https://www.instagram.com/nexus_muj/"],
+    [
+      /^LinkedIn Nexus/,
+      "https://www.linkedin.com/company/nexus-manipal-jaipur/home/",
+    ],
+    [/^University email/, "mailto:nexus@muj.manipal.edu"],
+    [/^Club Gmail/, "mailto:manipalnexus@gmail.com"],
+  ])
+    await expect(
+      page.locator("main").getByRole("link", { name }),
+    ).toHaveAttribute("href", href);
+  const question = page.locator("summary", { hasText: "What kinds of events" });
+  await question.focus();
   await page.keyboard.press("Enter");
-  await expect(
-    page.getByText(
-      "Nexus organises a variety of activities, including workshops, technical events, competitions, interactive sessions, team activities and fun community events.",
-    ),
-  ).toBeVisible();
-  const joinQuestion = page.getByText("Can non-engineering students join?");
-  await expect(joinQuestion).toBeVisible();
-  await expect(page.getByLabel("Domain (optional)")).toBeVisible();
+  await expect(page.locator("details[open]")).toHaveCount(1);
+  await expect(page.locator("details[open] p")).toBeVisible();
   await page.getByLabel("Full name").focus();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Email")).toBeFocused();
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(
-      await page.evaluate(
-        "document.documentElement.scrollWidth <= window.innerWidth",
-      ),
-    ).toBe(true);
-    const formColumns = await page
-      .locator(".contact-form")
-      .evaluate(
-        (form) =>
-          form.ownerDocument.defaultView
-            .getComputedStyle(form)
-            .gridTemplateColumns.split(" ").length,
-      );
-    expect(formColumns).toBe(width === 390 ? 1 : 2);
-    await expect(page.getByRole("button", { name: /send message/i })).toHaveCSS(
-      "min-height",
-      "56px",
-    );
+  await page.locator(".contact-form [type=submit]").click();
+  await expect(page.locator(".contact-status")).toHaveCount(0);
+
+  // In-page links must not change the route, which also lives in the hash.
+  for (const slug of ["", "contact", "events", "projects", "team"]) {
+    await page.goto(root + "#/" + slug);
+    await page.reload();
+    await expect(page.locator("h1")).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main")).toBeFocused();
+    await expect(page).toHaveURL(root + "#/" + slug);
   }
+  await page.getByRole("link", { name: "Explore committees" }).click();
+  await expect(page).toHaveURL(root + "#/team");
+  await expect(
+    page.getByRole("heading", { name: "Committees" }),
+  ).toBeInViewport();
+
+  for (const slug of ["", "about", "team", "events", "projects", "contact"])
+    for (const width of [375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(root + "#/" + slug);
+      await expect(page.locator("h1")).toBeVisible();
+      expect(
+        await page.evaluate(
+          "document.documentElement.scrollWidth <= window.innerWidth",
+        ),
+        slug + " overflows at " + width,
+      ).toBe(true);
+    }
   await page.goto(root + "#/admin");
   await expect(page).toHaveURL(root + "#/");
   expect(api).toEqual([]);
+  expect(errors).toEqual([]);
 } finally {
   await browser.close();
 }

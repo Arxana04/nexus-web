@@ -1,3 +1,4 @@
+import JumpLink from "../../components/JumpLink.jsx";
 import HomeFooter from "./components/HomeFooter.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -6,7 +7,8 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./home.css";
-import { fallbackContent, getPageContent } from "../../lib/content.js";
+import { fallbackContent } from "../../lib/content.js";
+import { usePageContent } from "../../lib/usePageContent.js";
 import earthLimb from "./assets/earth-limb.webp";
 import GroundStation from "./components/GroundStation.jsx";
 import HomeHeader from "./components/HomeHeader.jsx";
@@ -28,30 +30,6 @@ import {
 } from "./data.js";
 
 const pad = (i) => String(i + 1).padStart(2, "0");
-
-/** Editors can change the hero description and the ticker from the admin page. */
-function useHomeContent() {
-  const [content, setContent] = useState(fallbackContent.home);
-  useEffect(() => {
-    let active = true;
-    async function refresh() {
-      if (document.hidden) return;
-      const result = await getPageContent("home");
-      if (active && result) setContent(result);
-    }
-    refresh();
-    document.addEventListener("visibilitychange", refresh);
-    const timer = import.meta.env.VITE_API_URL
-      ? setInterval(refresh, 30000)
-      : null;
-    return () => {
-      active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, []);
-  return content;
-}
 
 function Boot() {
   const [phase, setPhase] = useState(() => {
@@ -356,9 +334,9 @@ function Hero({ description }) {
           </Link>
         </div>
       </div>
-      <a className="nx-scrollcue nx-mono" href="#nx-orbit">
+      <JumpLink className="nx-scrollcue nx-mono" to="nx-orbit">
         Scroll to orbit <span aria-hidden="true">↓</span>
-      </a>
+      </JumpLink>
     </section>
   );
 }
@@ -781,7 +759,8 @@ function Join() {
 
 export default function HomePage() {
   const rootRef = useRef(null);
-  const content = useHomeContent();
+  // Editors can change the hero description and the ticker.
+  const { content } = usePageContent("home");
   useReveal(rootRef);
 
   useEffect(() => {

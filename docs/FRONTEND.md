@@ -53,7 +53,7 @@ Keep cyan to accents. A page should not have large cyan or blue areas.
 | `--f-mono`    | JetBrains Mono Variable         | Labels, metadata, numbers (`.nx-mono`) |
 | `--f-serif`   | Instrument Serif (incl. italic) | Occasional editorial emphasis only     |
 
-The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. Import them once per page entry, as `HomePage.jsx` does.
+The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. `SiteLayout` imports them.
 
 | Element      | Size                              | Notes                                                                                        |
 | ------------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -98,17 +98,54 @@ Reuse these from `frontend/src/pages/home/` instead of rebuilding them.
 | `OrbitRing`   | `components/OrbitRing.jsx`                             | Image carousels (accessible: drag, arrows, keyboard)               |
 | `HomeHeader`  | `components/HomeHeader.jsx`                            | Header with active link, mobile menu and focus handling            |
 
+These are in `frontend/src/components/`:
+
+| Piece         | Use it for                                                   |
+| ------------- | ------------------------------------------------------------ |
+| `PageHero`    | The opening section: readout row, title, introduction, photo |
+| `SectionHead` | The numbered heading of every section                        |
+| `JumpLink`    | Links and buttons that scroll within the page                |
+
 Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Other pages should not add another WebGL hero; a photograph with `Starfield` is enough.
 
-### Using the system on another page
+### Building another page
 
-The tokens and classes are scoped to `.nx-home` so Home cannot leak into pages that have not migrated. Until they move into a shared stylesheet:
+Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
 
-1. Keep your page inside `SiteLayout` unless the page owner and reviewers agree to give it its own header and footer like Home.
-2. Copy the token values from this guide into your page's stylesheet under your page's root class, with the same names, so a later move to shared tokens is a rename-free change.
-3. Do not import `home.css` into another page; it is large and styles Home-specific sections.
+```jsx
+export default function ExamplePage() {
+  const { content, ready } = usePageContent("example");
+  return (
+    <>
+      <PageHero
+        page="example"
+        label="Short label"
+        title={content.title}
+        description={content.description}
+        readout={["Readout", "One true fact"]}
+        photo={photo}
+        credit="What it shows · Source"
+      >
+        <JumpLink className="nx-btn" to="list">
+          See the list
+        </JumpLink>
+      </PageHero>
+      <section className="nx-section" id="list" aria-labelledby="list-title">
+        <div className="nx-wrap">
+          <SectionHead id="list-title" index="01" label="Label" title="Title" />
+        </div>
+      </section>
+    </>
+  );
+}
+```
 
-Moving the tokens, buttons and section head into a shared file is welcome as its own PR. Coordinate with the other page owners first, because it touches every page.
+- Add the page to `pages` in `pages/home/data.js` and a lazy route in `App.jsx`, so visitors only download pages they open.
+- Link within a page with `JumpLink`. A plain `href="#id"` opens Home on GitHub Pages, because routes live in the hash there.
+- Read editor content with `usePageContent(slug)` and `entriesOf(content)`. Wait for `ready` before drawing a list, so old content does not flash.
+- Put styles in one CSS file per page and prefix its classes. Colours and sizes come from the tokens.
+- Give an empty list a real section (`.nx-empty`) that tells visitors what to do next.
+- Never change `className` through React state on a `data-reveal` element. The animation adds a class of its own.
 
 ## Imagery
 
@@ -123,8 +160,8 @@ Moving the tokens, buttons and section head into a shared file is welcome as its
 
 - Short, plain sentences. Say what Nexus does, not adjectives about it.
 - Facts must be real: department (CSE), established December 2020, faculty coordinator, membership fee. Check with the club before adding numbers.
-- Page text that editors manage comes from `getPageContent(slug)` with fallback copy in `lib/content.js`. Design for long and short titles and for an empty list.
-- Times are Indian Standard Time; use `IstClock` or format with `Asia/Kolkata`.
+- Page text that editors manage comes from `usePageContent(slug)` with fallback copy in `lib/content.js`. Event, project and team fields are defined in [`records.py`](../backend/records.py). Design for long and short titles and for an empty list.
+- Times are Indian Standard Time; use `IstClock` or the helpers in `lib/events.js`.
 
 ## Accessibility checklist
 
@@ -138,12 +175,12 @@ Moving the tokens, buttons and section head into a shared file is welcome as its
 
 ## Performance budget
 
-Home today, for reference: JS about 264 KB (88 KB gzip) for the whole app, CSS about 45 KB. Another page should add no more than about 30 KB of gzip JS and 15 KB of CSS.
+Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home adds 17 KB of gzip JS. Every other page adds 7 KB or less. A new page should add no more than about 15 KB of gzip JS and 15 KB of CSS.
 
 - No new runtime dependencies for effects that CSS or a small component can do
 - Animations use `transform` and `opacity`; pause canvas loops off-screen (IntersectionObserver) and in hidden tabs
 - Cap canvas pixel ratio at 1.5
-- Do not call the API on an interval unless `VITE_API_URL` is set (see `useHomeContent`)
+- Do not call the API on an interval unless `VITE_API_URL` is set (see `usePageContent`)
 
 ## Before you open a PR
 

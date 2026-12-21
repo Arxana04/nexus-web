@@ -1,29 +1,50 @@
-import { editingEnabled } from "./lib/api.js";
-import Admin from "./pages/Admin.jsx";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Suspense, lazy, useLayoutEffect } from "react";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
 import SiteLayout from "./components/SiteLayout.jsx";
-import About from "./pages/About.jsx";
-import Contact from "./pages/Contact.jsx";
-import Events from "./pages/Events.jsx";
-import Home from "./pages/Home.jsx";
-import Projects from "./pages/Projects.jsx";
-import Team from "./pages/Team.jsx";
+import { editingEnabled } from "./lib/api.js";
+
+const Home = lazy(() => import("./pages/home/HomePage.jsx"));
+const About = lazy(() => import("./pages/about/AboutPage.jsx"));
+const Team = lazy(() => import("./pages/team/TeamPage.jsx"));
+const Events = lazy(() => import("./pages/events/EventsPage.jsx"));
+const Projects = lazy(() => import("./pages/projects/ProjectsPage.jsx"));
+const Contact = lazy(() => import("./pages/contact/ContactPage.jsx"));
+const Admin = lazy(() => import("./pages/admin/Admin.jsx"));
+
+/** New pages open at the top. Back and Forward keep the browser's position. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useLayoutEffect(() => {
+    if (type !== "POP") window.scrollTo(0, 0);
+  }, [pathname, type]);
+  return null;
+}
 
 export default function App() {
   return (
-    <Routes>
-      {editingEnabled && <Route path="/admin" element={<Admin />} />}
-      <Route path="/missions" element={<Navigate to="/projects" replace />} />
-      {/* The home and projects pages bring their own header and footer. */}
-      <Route path="/" element={<Home />} />
-      <Route path="/projects" element={<Projects />} />
-      <Route element={<SiteLayout />}>
-        <Route path="/about" element={<About />} />
-        <Route path="/events" element={<Events />} />
-        <Route path="/team" element={<Team />} />
-        <Route path="/contact" element={<Contact />} />
+    <Suspense fallback={null}>
+      <ScrollToTop />
+      <Routes>
+        {editingEnabled && <Route path="/admin" element={<Admin />} />}
+        <Route path="/missions" element={<Navigate to="/projects" replace />} />
+        {/* Home brings its own header and footer. */}
+        <Route path="/" element={<Home />} />
+        <Route element={<SiteLayout />}>
+          <Route path="/about" element={<About />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/team" element={<Team />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/contact" element={<Contact />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

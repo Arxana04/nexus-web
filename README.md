@@ -21,11 +21,7 @@ Explore student projects, meet the team and find the next club event.
 
 Club editors can publish updates to Home, About Us, Team, Events, Projects and Contact without changing code. Each save checks the page revision to protect another editor’s changes.
 
-<details>
-<summary>Watch an Events update in the local demo</summary>
-<br>
-<img src="assets/editor.gif" width="800" alt="An editor adds two sample events, publishes and opens the updated public page">
-</details>
+<img src="assets/editor.webp" width="800" alt="The page editor with an event open: name, start and end, venue, registration link, summary and poster">
 
 ## Project guide
 
@@ -80,11 +76,11 @@ Check [database health](http://127.0.0.1:8000/api/health) and [interactive API d
 ## Edit content locally
 
 1. Generate a token with `openssl rand -hex 32`. Set `ALLOW_LOCAL_TOKEN=1` only on your local machine and set `ADMIN_TOKEN` in `backend/.env` to that value and restart FastAPI. Missing or short tokens disable writes.
-2. Open [the editor](http://localhost:5173/admin), select a page and change the title, description or ordered text entries. On Team, Projects and Events, choose **Add entry**, enter a name or caption and select a JPG, PNG or WebP photo up to 10 MB. Use **Replace image** or **Remove image** to update it. Other pages use one text entry per line.
-3. Enter the token and choose **Publish changes**. Open the public page to verify it. Clear the token when done. Unsaved changes are lost when switching pages.
+2. Open [the editor](http://localhost:5173/admin), enter the token and select a page. Events, projects and team members each have their own form with fields such as dates, status, role, links and a JPG, PNG or WebP photo up to 10 MB. On other pages, write one text entry per line.
+3. Use the arrows to reorder entries. **Archive** hides an entry from the public page and keeps its details. **Delete** removes it. Choose **Publish changes**, then open the public page to verify it. The editor warns before discarding unpublished changes.
 4. If another editor published first, copy your changes, reload and reconcile them with the latest revision.
 
-Published photos are public. Obtain permission before uploading member portraits. Photos are compressed to WebP and stored with the page in PostgreSQL. If a batch is too large, publish a few photos at a time. Public reads are open and writes require a bearer token. Keep it out of Git, screenshots and Vite variables. Use this setup for development. Additional structured fields and release checks are tracked in [Backend 2](https://github.com/Nexus-Web-Development/nexus-web/milestone/3).
+Published photos are public. Obtain permission before uploading member portraits. Photos are compressed to WebP and stored with the page in PostgreSQL. If a batch is too large, publish a few photos at a time. Public reads are open and writes require a bearer token. Keep it out of Git, screenshots and Vite variables. Use this setup for development. The photo of an archived entry stays reachable by its direct address, so delete the photo if it must not be public.
 
 ## Review frontend changes
 
