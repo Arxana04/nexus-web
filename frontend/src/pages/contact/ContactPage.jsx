@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./contact.css";
+import { channelIcons } from "./channelIcons.js";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
 import { usePageContent } from "../../lib/usePageContent.js";
@@ -14,11 +15,16 @@ const contacts = [
 ];
 
 const channels = [
-  ["Instagram", "@nexus_muj", links.instagram],
-  ["LinkedIn", "Nexus, Manipal Jaipur", links.linkedin],
-  ["Discord", "Join the server", links.discord],
-  ["University email", EMAIL, "mailto:" + EMAIL],
-  ["Club Gmail", "manipalnexus@gmail.com", "mailto:manipalnexus@gmail.com"],
+  ["instagram", "Instagram", "@nexus_muj", links.instagram],
+  ["linkedin", "LinkedIn", "Nexus, Manipal Jaipur", links.linkedin],
+  ["discord", "Discord", "Join the server", links.discord],
+  ["mail", "University email", EMAIL, "mailto:" + EMAIL],
+  [
+    "gmail",
+    "Club Gmail",
+    "manipalnexus@gmail.com",
+    "mailto:manipalnexus@gmail.com",
+  ],
 ];
 
 const faqs = [
@@ -227,15 +233,19 @@ export default function ContactPage() {
             title="Find us elsewhere"
           />
           <ul>
-            {channels.map(([label, handle, href]) => (
+            {channels.map(([icon, label, handle, href]) => (
               <li key={label} data-reveal>
                 <a
+                  className={"contact-" + icon}
                   href={href}
                   {...(href.startsWith("https:") && {
                     target: "_blank",
                     rel: "noreferrer",
                   })}
                 >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={channelIcons[icon]} />
+                  </svg>
                   <strong>{label}</strong>
                   <span>{handle}</span>
                   <i aria-hidden="true">↗</i>
