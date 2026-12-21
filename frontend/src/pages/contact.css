@@ -333,21 +333,12 @@
 
 .contact-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem 1.5rem;
   padding: clamp(1.5rem, 5vw, 3rem);
-  border: 1px solid rgba(60, 200, 255, 0.2);
-  border-radius: 1.5rem;
-  background:
-    radial-gradient(
-      circle at 80% 0%,
-      rgba(47, 107, 255, 0.12),
-      transparent 18rem
-    ),
-    linear-gradient(145deg, rgba(16, 20, 34, 0.96), rgba(7, 9, 15, 0.98));
-  box-shadow:
-    0 18px 65px rgba(10, 30, 70, 0.18),
-    inset 0 1px rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--contact-line-bright);
+  border-radius: 1rem;
+  background: #0b0d14;
 }
 
 .contact-form label {
@@ -368,10 +359,10 @@
 .contact-form select,
 .contact-form textarea {
   width: 100%;
-  min-height: 4.25rem;
-  padding: 1rem 1.15rem;
+  min-height: 3.5rem;
+  padding: 0.85rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 1rem;
+  border-radius: 0.65rem;
   color: var(--contact-text);
   background: rgba(5, 7, 22, 0.68);
   font: 400 1.05rem/1.5 var(--contact-display);
@@ -406,7 +397,7 @@
 }
 
 .contact-form textarea {
-  min-height: 12rem;
+  min-height: 11rem;
   resize: vertical;
 }
 
@@ -424,45 +415,33 @@
 }
 
 .contact-message-field,
+.contact-form label:nth-of-type(3),
 .contact-submit,
 .contact-form-note {
   grid-column: 1 / -1;
 }
 
 .contact-submit {
-  position: relative;
-  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 4.5rem;
+  min-height: 3.5rem;
   padding: 1rem 1.4rem;
   border: 0;
-  border-radius: 999px;
-  color: #fff;
-  background: linear-gradient(
-    100deg,
-    #7ce0ff,
-    var(--contact-cyan) 40%,
-    #4c8dff
-  );
-  box-shadow:
-    0 0 0 1px rgba(124, 224, 255, 0.4),
-    0 10px 40px -10px rgba(60, 200, 255, 0.55);
+  border-radius: 0.65rem;
+  color: #04121a;
+  background: var(--contact-cyan);
   font: 600 1.1rem var(--contact-display);
   cursor: pointer;
   transition:
     transform 180ms ease,
-    box-shadow 180ms ease,
+    background-color 180ms ease,
     filter 180ms ease;
 }
 
 .contact-submit:hover {
   transform: translateY(-2px);
-  filter: brightness(1.05);
-  box-shadow:
-    0 0 0 1px rgba(124, 224, 255, 0.6),
-    0 16px 50px -10px rgba(60, 200, 255, 0.75);
+  background: #70dcff;
 }
 
 .contact-submit span {
@@ -538,30 +517,129 @@
   .contact-team-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .contact-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
 }
 
 @media (max-width: 480px) {
+  .contact-page {
+    padding-inline: 1.125rem;
+    padding-bottom: 4rem;
+  }
+
   .contact-hero {
-    min-height: 350px;
+    min-height: 320px;
+    padding-bottom: 3rem;
   }
 
   .contact-hero h1 {
-    font-size: clamp(3.2rem, 16vw, 5rem);
+    margin-top: 1.15rem;
+    font-size: clamp(3rem, 15vw, 4.25rem);
+  }
+
+  .contact-lede {
+    margin-top: 1.25rem !important;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .contact-section {
+    padding-top: 3.5rem;
+  }
+
+  .contact-section-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .contact-section-head h2 {
+    font-size: clamp(2rem, 9.5vw, 2.6rem);
   }
 
   .contact-person {
     min-height: 0;
-    padding: 1.25rem;
+    gap: 1rem;
+    padding: 1.1rem;
+    border-radius: 0.7rem;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .contact-avatar {
+    width: 3.25rem;
+    font-size: 1.35rem;
+  }
+
+  .contact-phone {
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .contact-form {
+    gap: 1rem;
+    padding: 1.15rem;
+    border-radius: 0.8rem;
+  }
+
+  .contact-form label {
+    gap: 0.45rem;
+    font-size: 0.95rem;
+  }
+
+  .contact-form input,
+  .contact-form textarea {
+    min-height: 3.25rem;
+    padding: 0.8rem 0.85rem;
+    border-radius: 0.55rem;
+    font-size: 0.95rem;
+  }
+
+  .contact-form textarea {
+    min-height: 9rem;
+  }
+
+  .contact-submit {
+    min-height: 3.5rem;
+    border-radius: 0.55rem;
+    font-size: 1rem;
+  }
+
+  .contact-form-note {
+    font-size: 0.78rem;
+    line-height: 1.5;
   }
 
   .contact-faq summary {
-    grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
-    gap: 0.55rem;
+    grid-template-columns: 2rem minmax(0, 1fr) 1.25rem;
+    gap: 0.65rem;
+    min-height: 4.25rem;
+    padding-block: 0.55rem;
+    font-size: 0.98rem;
   }
 
   .contact-faq > p {
-    padding-left: 3.05rem;
+    padding-left: 2.65rem;
     padding-right: 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .contact-channels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.5rem;
+    padding: 0.8rem;
+  }
+
+  .contact-channel {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
   }
 }
 

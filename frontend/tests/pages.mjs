@@ -76,6 +76,19 @@ try {
         "document.documentElement.scrollWidth <= window.innerWidth",
       ),
     ).toBe(true);
+    const formColumns = await page
+      .locator(".contact-form")
+      .evaluate(
+        (form) =>
+          form.ownerDocument.defaultView
+            .getComputedStyle(form)
+            .gridTemplateColumns.split(" ").length,
+      );
+    expect(formColumns).toBe(width === 390 ? 1 : 2);
+    await expect(page.getByRole("button", { name: /send message/i })).toHaveCSS(
+      "min-height",
+      "56px",
+    );
   }
   await page.goto(root + "#/admin");
   await expect(page).toHaveURL(root + "#/");
