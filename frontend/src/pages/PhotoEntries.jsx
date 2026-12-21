@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { imageUrl } from "../lib/api.js";
 
-async function prepare(file) {
+async function prepare(file, square) {
   if (
     !file ||
     !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
@@ -10,10 +10,25 @@ async function prepare(file) {
     throw new Error();
   const photo = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  const scale = Math.min(1, 1200 / Math.max(photo.width, photo.height));
-  canvas.width = Math.max(1, Math.round(photo.width * scale));
-  canvas.height = Math.max(1, Math.round(photo.height * scale));
-  canvas.getContext("2d").drawImage(photo, 0, 0, canvas.width, canvas.height);
+  const side = Math.min(photo.width, photo.height);
+  const width = square ? side : photo.width;
+  const height = square ? side : photo.height;
+  const scale = Math.min(1, 1200 / Math.max(width, height));
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas
+    .getContext("2d")
+    .drawImage(
+      photo,
+      (photo.width - width) / 2,
+      (photo.height - height) / 2,
+      width,
+      height,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
   photo.close();
   const data = canvas.toDataURL("image/webp", 0.86);
   if (data.length > 1500000) throw new Error();
@@ -29,7 +44,7 @@ export default function PhotoEntries({ rows, update, busy }) {
     setError("");
     busy(true);
     try {
-      const photo = await prepare(file);
+      const photo = await prepare(file, Boolean(row.role));
       update(rows.map((entry) => (entry === row ? { ...row, photo } : entry)));
     } catch {
       setError(
@@ -43,31 +58,44 @@ export default function PhotoEntries({ rows, update, busy }) {
     <section className="photos">
       <h2>Entries</h2>
       <span>
-        Give each entry a name or caption. Photos are optional. Publish to save
-        changes.
+        {rows.some((row) => row.role)
+          ? "Portraits are cropped to a square. Remove an upload to restore the stock photo. Publish to save changes."
+          : "Give each entry a name or caption. Photos are optional. Publish to save changes."}
       </span>
       {rows.map((row, index) => (
         <div className="entry" key={row.key}>
-          {row.photo && (
-            <img src={imageUrl(row.photo)} alt={row.text || "Selected photo"} />
+          {(row.photo || row.placeholder) && (
+            <img
+              src={imageUrl(row.photo || row.placeholder)}
+              alt={row.text || "Selected photo"}
+            />
+          )}
+          {row.role ? (
+            <div>
+              <strong>{row.text}</strong>
+              <br />
+              {row.role}
+            </div>
+          ) : (
+            <label>
+              Name or caption {index + 1}
+              <input
+                required
+                maxLength={500}
+                value={row.text}
+                onChange={(e) =>
+                  update(
+                    rows.map((item) =>
+                      item === row ? { ...item, text: e.target.value } : item,
+                    ),
+                  )
+                }
+              />
+            </label>
           )}
           <label>
-            Name or caption {index + 1}
-            <input
-              required
-              maxLength={500}
-              value={row.text}
-              onChange={(e) =>
-                update(
-                  rows.map((item) =>
-                    item === row ? { ...item, text: e.target.value } : item,
-                  ),
-                )
-              }
-            />
-          </label>
-          <label>
-            {row.photo ? "Replace" : "Upload"} image {index + 1}
+            {row.photo ? "Replace" : "Upload"} image{" "}
+            {row.role ? "for " + row.text : index + 1}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -88,12 +116,14 @@ export default function PhotoEntries({ rows, update, busy }) {
               Remove image
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => update(rows.filter((entry) => entry !== row))}
-          >
-            Delete entry
-          </button>
+          {!row.role && (
+            <button
+              type="button"
+              onClick={() => update(rows.filter((entry) => entry !== row))}
+            >
+              Delete entry
+            </button>
+          )}
         </div>
       ))}
       {error && <p role="alert">{error}</p>}

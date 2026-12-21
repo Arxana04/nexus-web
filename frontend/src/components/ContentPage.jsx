@@ -2,7 +2,7 @@ import { imageUrl } from "../lib/api.js";
 import { useEffect, useState } from "react";
 import { getPageContent, fallbackContent } from "../lib/content.js";
 
-export default function ContentPage({ page }) {
+export function usePageContent(page) {
   const [content, setContent] = useState(null);
 
   useEffect(() => {
@@ -30,6 +30,13 @@ export default function ContentPage({ page }) {
     };
   }, [page]);
 
+  return content;
+}
+export default function ContentPage({ page }) {
+  const content = usePageContent(page);
+  return <PageBody page={page} content={content} />;
+}
+export function PageBody({ page, content }) {
   if (!content) return <p className="page-status">Loading…</p>;
 
   return (

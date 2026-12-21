@@ -30,6 +30,7 @@ uniform float uHover;
 uniform float uIntro;
 uniform float uRadius;
 uniform float uMotion;
+uniform bool uPortrait;
 
 const float GLYPHS = 32.0;
 const float RAMP = 10.0;
@@ -90,6 +91,15 @@ void main(){
   float reveal=smoothstep(.15,.9,lens)*.92*settle;
   col=mix(col,crisp.rgb*crisp.a,reveal*step(.01,crisp.a));
 
+  // Keep faces legible through the glyphs and reveal full colour inside the lens.
+  if(uPortrait){
+    vec3 base=logoAt(frag).rgb;
+    float gray=dot(base,vec3(.299,.587,.114));
+    vec3 cool=mix(gray*vec3(.65,.84,1.),base,.22);
+    vec3 matrix=cool*.73+col*vec3(.20,.34,.42);
+    gl_FragColor=vec4(mix(matrix,crisp.rgb,reveal),1.);
+    return;
+  }
   float a=clamp(max(col.r,max(col.g,col.b)),0.,1.);
   gl_FragColor=vec4(col,a);
 }`;
@@ -154,6 +164,7 @@ export default function LogoMatrix({
   src = wordmarkUrl,
   aspect = 1336 / 194,
   cols = 170,
+  portrait = false,
 }) {
   const canvasRef = useRef(null);
   const statusRef = useRef(onStatus);
@@ -190,6 +201,7 @@ export default function LogoMatrix({
       return;
     }
     gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program, "uPortrait"), portrait ? 1 : 0);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -279,7 +291,7 @@ export default function LogoMatrix({
       gl.uniform2fv(u.uMouse, state.mouse);
       gl.uniform1f(u.uHover, state.hover);
       gl.uniform1f(u.uIntro, intro);
-      gl.uniform1f(u.uRadius, state.rect[2] * 0.16);
+      gl.uniform1f(u.uRadius, state.rect[2] * (portrait ? 0.43 : 0.16));
       gl.uniform1f(u.uMotion, motion);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -325,6 +337,7 @@ export default function LogoMatrix({
     const onVisibility = () => !document.hidden && start();
 
     const img = new Image();
+    if (portrait) img.crossOrigin = "anonymous";
     img.decoding = "async";
     img.src = src;
     Promise.all([
@@ -369,7 +382,7 @@ export default function LogoMatrix({
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
     };
-  }, [hostRef, slotRef, src, aspect, cols]);
+  }, [hostRef, slotRef, src, aspect, cols, portrait]);
 
   return <canvas ref={canvasRef} className="nx-matrix" aria-hidden="true" />;
 }

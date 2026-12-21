@@ -27,6 +27,37 @@ a {
   flex-direction: column;
 }
 
+.team-site {
+  position: relative;
+  isolation: isolate;
+  background: #000;
+}
+
+.team-space,
+.team-site::before,
+.team-site::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.team-space {
+  z-index: -3;
+}
+.team-site::before {
+  z-index: -4;
+  background: url("./pages/team/nebula.webp") 72% center / cover no-repeat;
+  filter: hue-rotate(-54deg) saturate(0.72);
+  opacity: 0.56;
+}
+
+.team-site::after {
+  z-index: -2;
+  background: url("./pages/team/binary.svg") center;
+  mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
+}
+
 .site-header,
 .site-footer {
   padding: 1.25rem clamp(1rem, 5vw, 4rem);
