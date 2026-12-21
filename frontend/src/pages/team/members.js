@@ -9,6 +9,7 @@ export const groups = [
       ["Maulik Sharma", "General Secretary", "men-22"],
       ["Eeshaan Singh", "Managing Director", "men-36"],
       ["Shrikar Chennamsetty", "Events Director", "men-46"],
+      ["Sahanaa Vashishth", "Community Director", "women-44"],
       ["Saket Sharma", "Creative Director", "men-75"],
       ["Rahul Kumawat", "Treasurer", "men-86"],
     ],
@@ -21,6 +22,12 @@ export const groups = [
     ],
   ],
 ];
+
+const removedMembers = new Set([
+  "Aaishmeen",
+  "Aarshee Aarya",
+  "Sachjyot Kour",
+]);
 
 const finance = "Finance and Registration & Sponsorship and Curation";
 export const heads = [
@@ -47,7 +54,7 @@ export const stockPhoto = (photo) =>
   import.meta.env.BASE_URL + "team/" + photo + ".jpg";
 
 export function teamRows(rows) {
-  const extra = [...rows];
+  const extra = rows.filter((row) => !removedMembers.has(row.text.trim()));
   const fixed = members.map(([name, role, photo]) => {
     const index = extra.findIndex((row) => row.text.trim() === name);
     const row =
