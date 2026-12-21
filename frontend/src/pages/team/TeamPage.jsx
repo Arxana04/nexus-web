@@ -81,7 +81,20 @@ export default function TeamPage() {
   const { content } = usePageContent("team");
   const people = entriesOf(content);
   const leaders = people.filter(({ group }) => group === "executive");
-  const makers = people.filter(({ group }) => group === "web");
+  // The web team's heads and the TechOps lead are credited here as well.
+  const makers = [
+    ...people
+      .filter(
+        ({ group, role }) =>
+          ["core", "head"].includes(group) && /tech ?ops|web dev/i.test(role),
+      )
+      .map((person) =>
+        person.group === "head"
+          ? { ...person, role: person.role + " Head" }
+          : person,
+      ),
+    ...people.filter(({ group }) => group === "web"),
+  ];
   const crew = ["core", "head", "member", undefined].flatMap((group) =>
     people.filter((person) => person.group === group),
   );
@@ -180,7 +193,7 @@ export default function TeamPage() {
             <SectionHead
               id="makers-title"
               index={number(4)}
-              label="Web development · Junior working team"
+              label="Web development and TechOps"
               title="Site makers"
             >
               <p className="nx-lede" data-reveal>

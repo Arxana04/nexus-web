@@ -270,7 +270,7 @@ test("a listed member gets a new name, role, section and photo", async ({
   );
   // Everyone else kept their built-in portrait.
   const portraits = page.locator("main li figure img");
-  await expect(portraits).toHaveCount(14);
+  await expect(portraits).toHaveCount(18);
   await expect(portraits.first()).toHaveAttribute("src", /api\/images/);
   await expect(page.getByText("stock photos from Pexels")).toBeVisible();
 });

@@ -108,6 +108,8 @@ These are in `frontend/src/components/`:
 
 Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Other pages should not add another WebGL hero; a photograph with `Starfield` is enough.
 
+The Team page's committee constellation (`pages/team/constellation.js`) is the one three.js scene. It loads only when its section is near, draws nothing off screen, lowers its resolution on slow graphics and leaves a still image when WebGL fails or data saver is on. If its look changes, recapture `assets/earth/constellation.webp`.
+
 ### Building another page
 
 About Us and Events currently have only the header and footer. Build them in `AboutPage.jsx` and `EventsPage.jsx`.
@@ -153,7 +155,7 @@ export default function ExamplePage() {
 
 - Prefer real club photography (events, team, builds). Ask before publishing members' faces or names.
 - Team portraits in `pages/team/assets/portraits/` are stock stand-ins from Pexels ([free licence](https://www.pexels.com/license/)). The file name is the photo id: `https://www.pexels.com/photo/<id>/`. They carry `placeholder: true`, which the editor clears when a member's own photo is uploaded. Never describe one as the member.
-- The Team page Earth was rendered from NASA's 500 m Black Marble 2016 tiles.
+- The Team page Earth was rendered from NASA's 500 m Black Marble 2016 tiles. The constellation's `assets/earth/` textures are crops (17–137° E, 45° S–75° N) of NASA's Blue Marble Next Generation, Black Marble 2016 and the VIIRS (Suomi NPP) pass of 14 December 2025 from NASA GIBS.
 - Space imagery: NASA images are public domain; credit them in the page or footer ("NASA · ISS Expedition 74"). ESA and others have their own licences; check before use.
 - AI-generated images are allowed only for illustrations, must be labelled as such in the credits, and must never depict real members, real events or claimed club hardware.
 - Export as WebP, sized for the slot (1200px wide is plenty for cards, 2048px for full-bleed). Keep each image under about 400 KB.
@@ -179,7 +181,7 @@ export default function ExamplePage() {
 
 ## Performance budget
 
-Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home adds 17 KB of gzip JS. Every other page adds 7 KB or less. A new page should add no more than about 15 KB of gzip JS and 15 KB of CSS.
+Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home adds 17 KB of gzip JS. Every other page adds 7 KB or less, apart from the Team constellation, which loads three.js on its own when scrolled to. A new page should add no more than about 15 KB of gzip JS and 15 KB of CSS.
 
 - No new runtime dependencies for effects that CSS or a small component can do
 - Animations use `transform` and `opacity`; pause canvas loops off-screen (IntersectionObserver) and in hidden tabs

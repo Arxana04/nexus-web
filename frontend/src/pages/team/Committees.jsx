@@ -1,64 +1,8 @@
 import { useState } from "react";
 import { SectionHead } from "../../components/PageHero.jsx";
+import Constellation from "./Constellation.jsx";
 import Portrait from "./Portrait.jsx";
-import { committees, links } from "./committees.js";
-
-const code = (i) => "NX-" + String(i + 1).padStart(2, "0");
-
-/** The committees drawn as one constellation. The list does the same job. */
-function StarMap({ active, onSelect }) {
-  const { x, y, name } = committees[active];
-  // Keep the name inside the map when its star is near an edge.
-  const anchor = x > 330 ? "end" : x < 90 ? "start" : "middle";
-  return (
-    <div className="nx-map" aria-hidden="true" data-reveal>
-      <p className="nx-map-head nx-mono">
-        <span>Constellation</span>
-        {code(active)} / {String(committees.length).padStart(2, "0")}
-      </p>
-      <svg viewBox="0 0 420 360" fill="none">
-        <g className="nx-map-grid">
-          <circle cx="210" cy="180" r="60" />
-          <circle cx="210" cy="180" r="115" />
-          <circle cx="210" cy="180" r="170" />
-          <path d="M210 4V356M34 180H386" />
-        </g>
-        {links.map(([a, b]) => (
-          <line
-            key={a + "-" + b}
-            className={
-              a === active || b === active ? "nx-map-link is-on" : "nx-map-link"
-            }
-            x1={committees[a].x}
-            y1={committees[a].y}
-            x2={committees[b].x}
-            y2={committees[b].y}
-          />
-        ))}
-        {committees.map((team, i) => (
-          <g
-            key={team.name}
-            className={i === active ? "nx-map-star is-on" : "nx-map-star"}
-            transform={`translate(${team.x} ${team.y})`}
-            onClick={() => onSelect(i)}
-          >
-            <circle className="nx-map-hit" r="20" />
-            <circle className="nx-map-ring" r="13" />
-            <circle className="nx-map-dot" r="3.5" />
-          </g>
-        ))}
-        <text
-          key={active}
-          x={anchor === "end" ? x + 14 : anchor === "start" ? x - 14 : x}
-          y={y + 34}
-          textAnchor={anchor}
-        >
-          {name}
-        </text>
-      </svg>
-    </div>
-  );
-}
+import { code, committees } from "./committees.js";
 
 function Row({ team, index, heads, open, onSelect }) {
   const id = "committee-" + (index + 1);
@@ -130,7 +74,7 @@ export default function Committees({ index, people }) {
               />
             ))}
           </ol>
-          <StarMap active={active} onSelect={setActive} />
+          <Constellation active={active} onSelect={setActive} />
         </div>
       </div>
     </section>

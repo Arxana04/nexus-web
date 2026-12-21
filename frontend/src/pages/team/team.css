@@ -254,6 +254,8 @@
 }
 
 .nx-team-list {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid var(--line2);
 }
 
@@ -368,101 +370,103 @@
   width: 44px;
 }
 
-.nx-map {
+/* The constellation has no frame: it runs off the page's right edge and fades
+   into the background everywhere else. */
+
+.nx-sky {
+  --bleed: max(var(--gutter), calc((100vw - 1320px) / 2));
+
   position: sticky;
-  top: 110px;
-  padding: 20px;
-  overflow: hidden;
-  background:
-    radial-gradient(70% 60% at 60% 45%, rgba(47, 107, 255, 0.13), transparent),
-    var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  z-index: 0;
+  top: 0;
+  height: min(100svh, 900px);
+  margin: -70px calc(var(--bleed) * -1) -90px -26%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent 4%,
+      rgba(0, 0, 0, 0.08) 13%,
+      rgba(0, 0, 0, 0.36) 23%,
+      rgba(0, 0, 0, 0.78) 34%,
+      #000 46%
+    ),
+    linear-gradient(transparent, #000 20%, #000 70%, transparent);
+  mask-composite: intersect;
 }
 
-.nx-map-head {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  color: var(--cyan);
-  border-bottom: 1px dashed var(--line2);
+.nx-sky-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: opacity 1.4s;
 }
 
-.nx-map svg {
+.nx-sky[data-status="ready"] .nx-sky-still {
+  opacity: 0;
+}
+
+.nx-sky canvas {
+  position: relative;
   display: block;
   width: 100%;
-  overflow: visible;
-}
-
-.nx-map-grid {
-  stroke: rgba(255, 255, 255, 0.055);
-}
-
-.nx-map-link {
-  stroke: rgba(255, 255, 255, 0.2);
-  transition: stroke 0.4s;
-}
-
-.nx-map-link.is-on {
-  stroke: var(--cyan);
-}
-
-.nx-map-star {
-  cursor: pointer;
-}
-
-.nx-map-hit {
-  fill: transparent;
-}
-
-.nx-map-dot {
-  fill: #fff;
-  transition: fill 0.3s;
-}
-
-.nx-map-ring {
+  height: 100%;
   opacity: 0;
-  stroke: var(--cyan);
-  transform: scale(0.4);
-  transition:
-    opacity 0.4s,
-    transform 0.6s var(--ease);
+  transition: opacity 1.4s;
 }
 
-.is-on .nx-map-dot {
-  fill: var(--cyan);
-}
-
-.is-on .nx-map-ring {
+.nx-sky[data-status="ready"] canvas {
   opacity: 1;
-  transform: none;
 }
 
-.nx-map text {
-  fill: var(--text);
-  paint-order: stroke;
-  stroke: #07080b;
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  font-size: 14px;
+.nx-sat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  color: #cfe6f5;
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.nx-sat strong {
+  display: none;
+}
+
+.nx-sat.is-on {
+  padding-bottom: 30px;
+  color: var(--cyan);
+  transition: opacity 0.4s;
+}
+
+.nx-sat.is-on::after {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 24px;
+  content: "";
+  background: linear-gradient(var(--cyan), transparent);
+}
+
+.is-on strong {
+  display: block;
+  color: var(--text);
+  font-size: 19px;
   font-weight: 500;
-  animation: nx-map-name 0.5s var(--ease);
-}
-
-@keyframes nx-map-name {
-  from {
-    opacity: 0;
-  }
+  letter-spacing: -0.02em;
 }
 
 @media (hover: hover) {
   .nx-team-row button:hover {
     color: var(--text);
-  }
-
-  .nx-map-star:hover .nx-map-ring {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -473,7 +477,7 @@
 }
 
 .nx-maker-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .nx-maker-grid h3 {
@@ -521,9 +525,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .nx-map {
-    position: static;
+  .nx-sky {
+    position: relative;
     grid-row: 1;
+    height: 560px;
+    margin: -40px calc(var(--gutter) * -1) -30px;
+    mask-image: linear-gradient(transparent, #000 16%, #000 74%, transparent);
   }
 
   .nx-crew-row {
