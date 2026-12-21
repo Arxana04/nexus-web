@@ -11,6 +11,12 @@ export async function request(path, token, body) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (response.status === 429) {
+    const seconds = response.headers.get("Retry-After") || "60";
+    throw new Error(
+      `Too many sign-in attempts. Try again in ${seconds} seconds.`,
+    );
+  }
   if (!response.ok)
     throw new Error(
       response.status === 401

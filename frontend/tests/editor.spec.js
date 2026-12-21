@@ -112,6 +112,15 @@ test("Google owner manages access and signs out", async ({ page }) => {
     return route.fulfill({ json: members });
   });
   await page.goto("/admin");
+  await page.route(
+    "**/api/admin/login",
+    (route) => route.fulfill({ status: 429, headers: { "Retry-After": "17" } }),
+    { times: 1 },
+  );
+  await page.getByText("Sign in with Google").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Try again in 17 seconds",
+  );
   await page.getByText("Sign in with Google").click();
   await page.getByText("Access & logs").click();
   await page.getByLabel("Google email").fill("team@gmail.com");

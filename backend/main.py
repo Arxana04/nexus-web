@@ -18,6 +18,7 @@ if origin := os.getenv("FRONTEND_ORIGIN"):
         allow_origins=[origin],
         allow_methods=["GET", "PUT", "POST"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Retry-After"],
     )
 
 

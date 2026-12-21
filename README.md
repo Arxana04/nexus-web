@@ -79,7 +79,7 @@ Check [database health](http://127.0.0.1:8000/api/health) and [interactive API d
 
 ## Edit content locally
 
-1. Generate a token with `openssl rand -hex 32`. Set `ADMIN_TOKEN` in `backend/.env` to that value and restart FastAPI. Missing or short tokens disable writes.
+1. Generate a token with `openssl rand -hex 32`. Set `ALLOW_LOCAL_TOKEN=1` only on your local machine and set `ADMIN_TOKEN` in `backend/.env` to that value and restart FastAPI. Missing or short tokens disable writes.
 2. Open [the editor](http://localhost:5173/admin), select a page and change the title, description or ordered text entries. On Team, Projects and Events, choose **Add entry**, enter a name or caption and select a JPG, PNG or WebP photo up to 10 MB. Use **Replace image** or **Remove image** to update it. Other pages use one text entry per line.
 3. Enter the token and choose **Publish changes**. Open the public page to verify it. Clear the token when done. Unsaved changes are lost when switching pages.
 4. If another editor published first, copy your changes, reload and reconcile them with the latest revision.

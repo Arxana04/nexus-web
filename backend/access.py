@@ -4,15 +4,16 @@ import secrets
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.auth.exceptions import GoogleAuthError
-from google.auth.transport.requests import Request
+from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2 import id_token
 from psycopg.rows import dict_row
 from pydantic import BaseModel, EmailStr, Field
 
 router = APIRouter(prefix="/api/admin")
+LOGIN_LIMIT = 10
 
 
 def database():
@@ -47,15 +48,28 @@ def profile(row):
     return row
 
 
-def current(db: DB, auth: Bearer):
+def local_enabled(request: Request):
+    return (
+        os.getenv("ALLOW_LOCAL_TOKEN") == "1"
+        and request.client is not None
+        and request.client.host in ("127.0.0.1", "::1")
+        and not os.getenv("RENDER")
+        and not os.getenv("GOOGLE_CLIENT_ID")
+        and len(os.getenv("ADMIN_TOKEN", "")) >= 32
+    )
+
+
+def current(db: DB, auth: Bearer, request: Request):
     if not os.getenv("GOOGLE_CLIENT_ID"):
-        if os.getenv("RENDER") or len(os.getenv("ADMIN_TOKEN", "")) < 32:
+        if not local_enabled(request):
             raise HTTPException(503, "Google sign-in required")
         if secrets.compare_digest(
             auth.credentials.encode(), os.environ["ADMIN_TOKEN"].encode()
         ):
             return {"email": "local", "role": "admin", "sections": []}
         raise HTTPException(401)
+    if not owner():
+        raise HTTPException(503, "Google sign-in is not configured")
     row = db.execute(
         """SELECT m.email,role,sections FROM members m JOIN sessions s USING(email)
     WHERE s.digest=%s AND expires>now() FOR SHARE OF m""",
@@ -79,11 +93,29 @@ Owner = Annotated[dict, Depends(require_owner)]
 
 
 @router.get("/config")
-def config():
+def config(request: Request):
     return {
         "client_id": os.getenv("GOOGLE_CLIENT_ID"),
-        "local": not bool(os.getenv("RENDER")),
+        "local": local_enabled(request),
     }
+
+
+def limit_login(db, address):
+    # Commit before verification so even failed sign-ins consume the budget.
+    with db.transaction():
+        db.execute("DELETE FROM login_limits WHERE resets <= now()")
+        row = db.execute(
+            """INSERT INTO login_limits (client) VALUES (%s)
+               ON CONFLICT (client) DO UPDATE SET attempts = login_limits.attempts + 1
+               RETURNING attempts, ceil(extract(epoch FROM resets - now()))::int AS retry""",
+            (digest(address),),
+        ).fetchone()
+    if row["attempts"] > LOGIN_LIMIT:
+        raise HTTPException(
+            429,
+            "Too many login attempts",
+            headers={"Retry-After": str(max(1, row["retry"]))},
+        )
 
 
 class Login(BaseModel):
@@ -91,13 +123,14 @@ class Login(BaseModel):
 
 
 @router.post("/login")
-def login(body: Login, db: DB):
+def login(body: Login, db: DB, request: Request):
     audience = os.getenv("GOOGLE_CLIENT_ID")
     if not audience or not owner():
         raise HTTPException(503)
+    limit_login(db, request.client.host if request.client else "unknown")
     try:
         claims = id_token.verify_oauth2_token(
-            body.credential, Request(), audience=audience
+            body.credential, GoogleRequest(), audience=audience
         )
     except (ValueError, GoogleAuthError):
         raise HTTPException(401, "Invalid Google credential") from None
