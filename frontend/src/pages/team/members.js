@@ -9,7 +9,6 @@ export const groups = [
       ["Maulik Sharma", "General Secretary", "men-22"],
       ["Eeshaan Singh", "Managing Director", "men-36"],
       ["Shrikar Chennamsetty", "Events Director", "men-46"],
-      ["Sahanaa Vashishth", "Community Director", "women-44"],
       ["Saket Sharma", "Creative Director", "men-75"],
       ["Rahul Kumawat", "Treasurer", "men-86"],
     ],
@@ -17,9 +16,6 @@ export const groups = [
   [
     "Core Committee",
     [
-      ["Aaishmeen", "Deputy Secretary", "women-68"],
-      ["Aarshee Aarya", "Head of Operation", "women-47"],
-      ["Sachjyot Kour", "Creative Head", "women-25"],
       ["Tejas Narula", "TechOps Lead", "men-64"],
       ["Kavyansh", "Finance Head", "men-15"],
     ],
