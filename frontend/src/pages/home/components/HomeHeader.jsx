@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { links, pages } from "../data.js";
+import Wordmark from "./Wordmark.jsx";
 import NexusSymbol from "./NexusSymbol.jsx";
 
-export default function HomeHeader() {
+export default function HomeHeader({ showWordmark = false }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButton = useRef(null);
@@ -37,6 +38,7 @@ export default function HomeHeader() {
       </a>
       <Link className="nx-brand" to="/" aria-label="Nexus home">
         <NexusSymbol className="nx-brand-mark" dotScale={1.9} />
+        {showWordmark && <Wordmark className="nx-brand-wordmark" />}
       </Link>
 
       <nav className="nx-nav" aria-label="Main navigation">

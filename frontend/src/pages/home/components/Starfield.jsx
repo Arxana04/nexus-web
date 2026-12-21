@@ -5,7 +5,11 @@ import { useEffect, useRef } from "react";
  * gentle twinkle, and now and then a satellite crossing the sky with a blinking
  * beacon. Pauses offscreen and draws a single still frame for reduced motion.
  */
-export default function Starfield({ hostRef, density = 1 }) {
+export default function Starfield({
+  hostRef,
+  density = 1,
+  showSatellite = true,
+}) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -98,7 +102,7 @@ export default function Starfield({ hostRef, density = 1 }) {
       }
 
       if (reduced.matches) return;
-      if (!sat && now > nextSat) spawnSatellite(now);
+      if (showSatellite && !sat && now > nextSat) spawnSatellite(now);
       if (sat) {
         const dt = Math.min(0.05, (now - (sat.last || now)) / 1000);
         sat.last = now;
@@ -165,7 +169,7 @@ export default function Starfield({ hostRef, density = 1 }) {
       document.removeEventListener("visibilitychange", onVis);
       host.removeEventListener("pointermove", onMove);
     };
-  }, [hostRef, density]);
+  }, [hostRef, density, showSatellite]);
 
   return <canvas ref={ref} className="nx-stars" aria-hidden="true" />;
 }

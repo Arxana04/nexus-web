@@ -168,7 +168,12 @@ function basis(lat, lon) {
  * limb: where the horizon sits, as a fraction of the canvas height from the top.
  * onStatus: called with "ready" once the planet is drawn, or "failed".
  */
-export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
+export default function EarthHorizon({
+  hostRef,
+  limb = 0.64,
+  nightSide = false,
+  onStatus,
+}) {
   const canvasRef = useRef(null);
   const statusRef = useRef(onStatus);
   statusRef.current = onStatus;
@@ -223,7 +228,7 @@ export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
     ])
       u[n] = gl.getUniformLocation(program, n);
 
-    const sun = [-0.7, 0.42, 0.58];
+    const sun = nightSide ? [-0.48, 0.04, -0.88] : [-0.7, 0.42, 0.58];
     const len = Math.hypot(...sun);
     gl.uniform3f(u.uSun, sun[0] / len, sun[1] / len, sun[2] / len);
 
@@ -269,7 +274,10 @@ export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
       const lon = rad(68 + t * 0.35 + st.tilt[0] * 4);
       gl.uniformMatrix3fv(u.uBasis, false, basis(lat, lon));
       gl.uniform1f(u.uTime, t);
-      gl.uniform1f(u.uFade, Math.min(1, reduced.matches ? 1 : t / 1.6));
+      gl.uniform1f(
+        u.uFade,
+        Math.min(1, reduced.matches || nightSide ? 1 : t / 1.6),
+      );
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -299,13 +307,18 @@ export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
       if (st.visible) startLoop();
     });
     const onVis = () => !document.hidden && startLoop();
+    const onLoss = () => {
+      st.ready = false;
+      statusRef.current?.("failed");
+    };
+    canvas.addEventListener("webglcontextlost", onLoss);
 
     const big =
       gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 &&
       Math.max(window.innerWidth, window.innerHeight) > 900;
     Promise.all([decode(big ? day4k : day2k), decode(nightUrl)])
       .then((images) => {
-        if (st.disposed) return;
+        if (st.disposed || gl.isContextLost()) return;
         st.textures = images.map((img, unit) => upload(gl, unit, img));
         gl.uniform1i(u.uDay, 0);
         gl.uniform1i(u.uNight, 1);
@@ -323,6 +336,7 @@ export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
       .catch(() => statusRef.current?.("failed"));
 
     return () => {
+      canvas.removeEventListener("webglcontextlost", onLoss);
       st.disposed = true;
       cancelAnimationFrame(st.raf);
       ro.disconnect();
@@ -333,7 +347,7 @@ export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
     };
-  }, [hostRef, limb]);
+  }, [hostRef, limb, nightSide]);
 
   return <canvas ref={canvasRef} className="nx-earth" aria-hidden="true" />;
 }

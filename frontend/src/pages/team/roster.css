@@ -1,0 +1,414 @@
+.roster,
+.committees {
+  margin-inline: var(--edge);
+}
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  align-items: center;
+  gap: 4%;
+  padding: 2.2% 5% 3.4%;
+  border-inline: 1px solid #5786ad20;
+  border-bottom: var(--rule);
+}
+.panel:before,
+.personnel:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 3%;
+  width: 9%;
+  height: 7px;
+  transform: skew(-40deg);
+  background: repeating-linear-gradient(
+    90deg,
+    #6da9d26b 0 1px,
+    transparent 1px 4px
+  );
+}
+.panel:after {
+  content: "+";
+  position: absolute;
+  left: -6px;
+  bottom: 19%;
+  color: #99d8ff;
+  text-shadow: 0 0 9px #48afff;
+}
+.team-site h2 {
+  font: 600 clamp(25px, 3.05vw, 46px)/1.06 var(--tech);
+  letter-spacing: 0.025em;
+  color: #f6f8ff;
+  text-transform: uppercase;
+  position: relative;
+  margin: 0;
+}
+.team-site h2:before {
+  content: "";
+  position: absolute;
+  left: -1.2em;
+  top: 0;
+  width: 0.21em;
+  height: 1em;
+  background: var(--aqua);
+  transform: skew(-38deg);
+}
+.division p {
+  border-top: var(--rule);
+  padding-top: 1em;
+  max-width: 26ch;
+  margin: 1em 0 3em;
+}
+.division small {
+  display: inline-block;
+  text-transform: uppercase;
+  color: #add6f4;
+  border: 1px solid #5184a977;
+  padding: 0.35em 0.8em;
+  clip-path: polygon(
+    6px 0,
+    100% 0,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    0 100%,
+    0 6px
+  );
+}
+.roster ul {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(18px, 3vw, 46px);
+}
+.command ul {
+  grid-template-columns: repeat(2, 1fr);
+  width: 93%;
+  justify-self: center;
+  gap: 13%;
+  padding-right: 4%;
+}
+.personnel {
+  position: relative;
+  padding: 3% 3% 3.5%;
+  border-bottom: var(--rule);
+}
+.personnel h2 {
+  display: flex;
+  align-items: center;
+  gap: 2%;
+  margin: 0 0 3% 2.5%;
+  font-size: clamp(22px, 2.65vw, 40px);
+}
+.personnel h2:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #5682a74d;
+}
+.personnel h2 small {
+  order: 1;
+  font: 400 0.42em var(--f-mono);
+  color: #8fa7bf;
+}
+.roster li {
+  container-type: inline-size;
+  border: 1px solid #6085a5;
+  background: linear-gradient(#112539, #060f19);
+  text-align: center;
+  text-transform: uppercase;
+  transition: border-color 0.3s;
+}
+.roster li:hover {
+  border-color: #54efff;
+}
+.member-photo {
+  position: relative;
+  aspect-ratio: 6/7;
+  overflow: hidden;
+  border-bottom: 1px solid #395674;
+}
+.member-art {
+  position: absolute;
+  inset: 0 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  width: auto;
+  right: auto;
+}
+.member-art img {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) sepia(0.45) hue-rotate(165deg) brightness(0.8);
+}
+.member-photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  z-index: 3;
+  stroke: #50f5ff;
+  stroke-width: 3;
+  fill: none;
+  filter: drop-shadow(0 0 5px #00daff88);
+  pointer-events: none;
+}
+.member-photo:is(:hover, :active) svg {
+  visibility: hidden;
+}
+.member-photo:is(:hover, :active) img {
+  filter: none;
+}
+.member-photo:is(:hover, :active) .nx-matrix {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .member-art:has(img) {
+    animation: portrait-arrive 520ms var(--ease) backwards;
+  }
+  .member-photo:is(:hover, :active) .nx-matrix {
+    animation: portrait-decode 1.15s ease-out both;
+  }
+  .member-art img {
+    transition: filter 0.32s ease;
+  }
+  .member-art .nx-matrix {
+    transition: opacity 0.32s ease;
+  }
+}
+.roster h3 {
+  display: grid;
+  place-items: center;
+  min-height: 20cqw;
+  margin: 0;
+  padding: 2cqw 5cqw;
+  text-wrap: balance;
+  font-size: 6.1cqw;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.13;
+  color: white;
+}
+.member-role {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  margin: 0 5cqw 7cqw;
+  color: #53edff;
+  font: 500 3.85cqw/1.25 var(--f-mono);
+  letter-spacing: 0.13em;
+}
+.member-role::before,
+.member-role::after {
+  content: "";
+  width: 10cqw;
+  height: 1px;
+  background: #417492;
+}
+.member-role span {
+  position: relative;
+  padding: 2.5cqw 5cqw;
+  min-width: 57cqw;
+  white-space: nowrap;
+  clip-path: polygon(
+    4cqw 0,
+    100% 0,
+    100% calc(100% - 4cqw),
+    calc(100% - 4cqw) 100%,
+    0 100%,
+    0 4cqw
+  );
+  background: currentColor;
+  isolation: isolate;
+}
+.member-role span::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  clip-path: inherit;
+  background: #071722;
+  z-index: -1;
+}
+.roster li {
+  border-color: #3494a8;
+  background: linear-gradient(#101d2d, #03070b);
+  font-family: var(--tech);
+}
+.member-art img {
+  filter: brightness(0.88) saturate(0.85);
+}
+.member-art .nx-matrix {
+  opacity: 0.16;
+}
+.member-photo {
+  border: none;
+}
+.member-photo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 -10cqw 12cqw #02070bf0,
+    inset 0 0 18cqw #030b16a6;
+  z-index: 2;
+}
+.member-photo:hover:after {
+  opacity: 0;
+}
+.roster h3 {
+  font-size: 7.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  padding-inline: 2cqw;
+  min-height: 22cqw;
+}
+.member-role {
+  font-size: 5.45cqw;
+  letter-spacing: 0.045em;
+  margin: 0 1cqw 6cqw;
+}
+.member-role span {
+  padding: 2cqw 3cqw;
+}
+.member-role:before,
+.member-role:after {
+  display: none;
+}
+.committees {
+  scroll-margin-top: 75px;
+  isolation: isolate;
+  padding-right: 0;
+  padding-bottom: 5%;
+  overflow: hidden;
+}
+.committees:before {
+  width: 85%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: -37%;
+  top: 75%;
+  background:
+    linear-gradient(#063b6177, #05050d 35%),
+    url("../home/assets/earth/earth-night.webp") center top/cover;
+  box-shadow:
+    0 -3px 12px #159fff8a,
+    inset 0 4px 8px #a2e7ff99;
+  transform: rotate(22deg);
+  z-index: -1;
+}
+@media (max-width: 950px) {
+  .command ul {
+    gap: 6%;
+    padding: 0;
+  }
+  .division p {
+    margin-bottom: 1em;
+  }
+}
+@media (max-width: 760px) {
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 30px 4%;
+  }
+  .division {
+    padding-left: 6%;
+  }
+  .division br,
+  .division small,
+  .personnel h2 small {
+    display: none;
+  }
+  .division p {
+    max-width: none;
+    margin: 10px 0 0;
+    padding-top: 10px;
+  }
+  .team-site h2:before {
+    left: -0.85em;
+  }
+  .command ul {
+    gap: 14px;
+  }
+  .personnel {
+    padding: 30px 4%;
+  }
+  .personnel h2 {
+    margin: 0 0 20px 6%;
+  }
+  .committees {
+    padding-bottom: 60px;
+  }
+}
+.personnel ul {
+  padding-inline: 3.5%;
+  --columns: 5;
+  --spacing: clamp(18px, 3.8vw, 56px);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+}
+.personnel li {
+  width: calc((100% + var(--spacing)) / var(--columns) - var(--spacing));
+}
+@media (max-width: 950px) {
+  .personnel ul {
+    --columns: 4;
+    --spacing: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .personnel ul {
+    --columns: 3;
+  }
+}
+@media (max-width: 560px) {
+  .personnel ul {
+    --columns: 2;
+    --spacing: 14px;
+  }
+}
+
+.team-heads .member-role span {
+  white-space: normal;
+  text-wrap: balance;
+  max-width: 94%;
+  font-size: max(9px, 5.65cqw);
+  letter-spacing: 0.02em;
+}
+@media (max-width: 560px) {
+  .personnel ul {
+    padding-inline: 2%;
+  }
+  .command ul {
+    width: 96%;
+  }
+}
+
+@keyframes portrait-arrive {
+  from {
+    opacity: 0;
+    scale: 1.035;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes portrait-decode {
+  0% {
+    opacity: 0.16;
+  }
+  18%,
+  40% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}

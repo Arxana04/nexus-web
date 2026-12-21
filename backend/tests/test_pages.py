@@ -296,3 +296,27 @@ def test_failed_logins_persist_across_requests(monkeypatch):
             assert attempt().status_code == 401
         finally:
             db.execute("DELETE FROM login_limits WHERE client=ANY(%s)", (keys,))
+
+
+def test_publish_finishes_transaction_before_sending_success(client):
+    # The visitor can reload as soon as the editor receives the response.
+    connection = app.dependency_overrides[database]()
+    finished = False
+
+    def transaction():
+        nonlocal finished
+        yield connection
+        finished = True
+
+    async def check_response(scope, receive, send):
+        async def observe(message):
+            if message["type"] == "http.response.start":
+                assert finished
+            await send(message)
+
+        await app(scope, receive, observe)
+
+    page = client.get(URL).json()
+    app.dependency_overrides[database] = transaction
+    with TestClient(check_response, client=("127.0.0.1", 5000)) as editor:
+        assert editor.put(URL, json=page, headers=AUTH).status_code == 200
