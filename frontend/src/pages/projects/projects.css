@@ -1,0 +1,547 @@
+/* Projects page — built strictly on home.css design tokens. */
+
+.nx-proj {
+  min-height: 100vh;
+}
+
+.nx-proj-loading {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+}
+
+/* Hero */
+
+.nx-proj-hero {
+  position: relative;
+  min-height: min(78vh, 720px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 56px;
+  padding: 108px 0 clamp(56px, 8vh, 92px);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      60% 55% at 72% 28%,
+      rgba(60, 200, 255, 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 45% at 22% 72%,
+      rgba(138, 107, 255, 0.12),
+      transparent 70%
+    ),
+    var(--bg0);
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-proj-hud {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+}
+
+.nx-proj-hud p {
+  display: grid;
+  gap: 4px;
+}
+
+.nx-proj-hud span {
+  color: var(--text);
+}
+
+.nx-proj-hud-end {
+  text-align: right;
+}
+
+.nx-proj-hero-body {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 22px;
+  max-width: 980px;
+}
+
+.nx-proj-headline {
+  font-size: clamp(3rem, 8.6vw, 7.2rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+
+.nx-proj-headline em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cyan);
+}
+
+.nx-proj-lede {
+  max-width: 56ch;
+  color: var(--dim);
+  font-size: clamp(1rem, 1.35vw, 1.18rem);
+  line-height: 1.6;
+}
+
+/* Flagship spotlight */
+
+.nx-proj-flagship {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg2);
+}
+
+.nx-proj-flagship-media {
+  position: relative;
+  margin: 0;
+  min-height: 320px;
+  background: var(--bg0);
+  overflow: hidden;
+}
+
+.nx-proj-flagship-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) brightness(0.9);
+  transition: transform 0.8s var(--ease);
+}
+
+.nx-proj-flagship:hover .nx-proj-flagship-media img {
+  transform: scale(1.035);
+}
+
+.nx-proj-flagship-media figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  color: var(--text);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+}
+
+.nx-proj-flagship-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(24px, 3.5vw, 44px);
+}
+
+.nx-proj-flagship-text {
+  color: var(--dim);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.nx-proj-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.nx-proj-specs dt {
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+.nx-proj-specs dd {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.96rem;
+}
+
+/* Status filter tabs */
+
+.nx-proj-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.nx-proj-filters button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+
+.nx-proj-filters button span {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.nx-proj-filters button:hover,
+.nx-proj-filters button.is-active {
+  color: var(--text);
+}
+
+.nx-proj-filters button.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -11px;
+  height: 1px;
+  background: var(--cyan);
+}
+
+/* Hover-preview Mission Index (matches HomePage Tracks pattern) */
+
+.nx-proj-list-wrap {
+  position: relative;
+  margin-top: 12px;
+}
+
+.nx-proj-list {
+  border-top: 1px solid var(--line);
+}
+
+.nx-proj-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) minmax(160px, auto);
+  gap: 24px;
+  align-items: start;
+  padding: clamp(24px, 3vw, 36px) 0;
+  border-bottom: 1px solid var(--line);
+  transition: border-color 0.3s var(--ease);
+}
+
+.nx-proj-row[data-hover] {
+  border-bottom-color: var(--line2);
+}
+
+.nx-proj-n {
+  color: var(--faint);
+  padding-top: 6px;
+}
+
+.nx-proj-row[data-hover] .nx-proj-n {
+  color: var(--cyan);
+}
+
+.nx-proj-main {
+  display: grid;
+  gap: 10px;
+}
+
+.nx-proj-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 16px;
+}
+
+.nx-proj-main h3 {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.nx-proj-main p {
+  max-width: 60ch;
+  color: var(--dim);
+  line-height: 1.6;
+}
+
+.nx-proj-status {
+  color: var(--cyan);
+  padding: 2px 8px;
+  border: 1px solid rgba(60, 200, 255, 0.3);
+  border-radius: 999px;
+  font-size: 10.5px;
+}
+
+.nx-proj-api-img {
+  width: min(100%, 260px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  margin-top: 8px;
+}
+
+.nx-proj-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  text-align: right;
+  color: var(--dim);
+}
+
+.nx-proj-meta {
+  color: var(--faint);
+}
+
+.nx-proj-row-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.nx-proj-action {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+
+.nx-proj-action:hover {
+  color: var(--cyan);
+}
+
+/* Pointer-tracking preview image */
+
+.nx-proj-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translate(calc(var(--px, 0px) + 28px), calc(var(--py, 0px) - 50%))
+    scale(0.94);
+  transition:
+    opacity 0.28s var(--ease),
+    transform 0.22s var(--ease);
+}
+
+.nx-proj-preview.is-on {
+  opacity: 1;
+  transform: translate(calc(var(--px, 0px) + 28px), calc(var(--py, 0px) - 50%))
+    scale(1);
+}
+
+.nx-proj-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+
+.nx-proj-preview img.is-on {
+  opacity: 1;
+}
+
+/* Empty state */
+
+.nx-proj-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 36px;
+  border: 1px dashed var(--line2);
+  border-radius: 8px;
+  color: var(--dim);
+}
+
+/* Paper editorial lifecycle section */
+
+.nx-proj-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(18, 19, 23, 0.18);
+}
+
+.nx-proj-pipeline li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.nx-proj-pipeline span {
+  color: var(--ink-dim);
+}
+
+.nx-proj-pipeline h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.nx-proj-pipeline p {
+  color: var(--ink-dim);
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+
+.nx-proj-paper-cta {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(18, 19, 23, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nx-proj-paper-cta h3 {
+  font-family: var(--f-serif);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* Mission dossier modal */
+
+.nx-dossier-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.nx-dossier {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+}
+
+.nx-dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  color: var(--cyan);
+}
+
+.nx-dossier-close {
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nx-dossier-close:hover {
+  color: var(--text);
+}
+
+.nx-dossier-media {
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  background: var(--bg0);
+  overflow: hidden;
+}
+
+.nx-dossier-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nx-dossier-body {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 32px);
+}
+
+.nx-dossier-body h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: -0.025em;
+}
+
+.nx-dossier-sub {
+  color: var(--cyan);
+}
+
+.nx-dossier-body p {
+  color: var(--dim);
+  line-height: 1.65;
+}
+
+/* Responsive */
+
+@media (max-width: 960px) {
+  .nx-proj-flagship {
+    grid-template-columns: 1fr;
+  }
+
+  .nx-proj-pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nx-proj-preview {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .nx-proj-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nx-proj-hud-end {
+    text-align: left;
+  }
+
+  .nx-proj-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .nx-proj-side {
+    grid-column: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .nx-proj-pipeline {
+    grid-template-columns: 1fr;
+  }
+}

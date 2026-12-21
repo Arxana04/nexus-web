@@ -14,11 +14,11 @@ export default function App() {
     <Routes>
       {editingEnabled && <Route path="/admin" element={<Admin />} />}
       <Route path="/missions" element={<Navigate to="/projects" replace />} />
-      {/* The home landing page brings its own header and footer. */}
+      {/* The home and projects pages bring their own header and footer. */}
       <Route path="/" element={<Home />} />
+      <Route path="/projects" element={<Projects />} />
       <Route element={<SiteLayout />}>
         <Route path="/about" element={<About />} />
-        <Route path="/projects" element={<Projects />} />
         <Route path="/events" element={<Events />} />
         <Route path="/team" element={<Team />} />
         <Route path="/contact" element={<Contact />} />
