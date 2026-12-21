@@ -22,7 +22,8 @@ def database():
         yield conn
 
 
-DB = Annotated[psycopg.Connection, Depends(database)]
+# Commit writes before clients can act on a successful response.
+DB = Annotated[psycopg.Connection, Depends(database, scope="function")]
 Bearer = Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())]
 
 
