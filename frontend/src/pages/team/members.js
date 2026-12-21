@@ -22,11 +22,7 @@ export const groups = [
   ],
 ];
 
-const removedMembers = new Set([
-  "Aaishmeen",
-  "Aarshee Aarya",
-  "Sachjyot Kour",
-]);
+const removedMembers = new Set(["Aaishmeen", "Aarshee Aarya", "Sachjyot Kour"]);
 
 const finance = "Finance and Registration & Sponsorship and Curation";
 export const heads = [
