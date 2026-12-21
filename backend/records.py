@@ -95,7 +95,9 @@ class Project(Record):
 
 class Member(Record):
     role: Label | None = None
-    group: Literal["executive", "core", "head", "member"] | None = None
+    group: Literal["executive", "core", "head", "web", "member"] | None = None
+    # A stock portrait stands in until the member's own photo is uploaded.
+    placeholder: bool = False
 
 
 SCHEMAS = {"events": Event, "projects": Project, "team": Member}

@@ -50,6 +50,7 @@ export const collections = {
           ["executive", "Executive committee"],
           ["core", "Core committee"],
           ["head", "Team head"],
+          ["web", "Website team"],
           ["member", "Member"],
         ],
       },
@@ -70,6 +71,7 @@ export function toDetails(slug, row) {
     } else if (value?.trim()) details[name] = value.trim();
   }
   if (row.details.archived) details.archived = true;
+  if (row.details.placeholder) details.placeholder = true;
   return details;
 }
 
@@ -213,6 +215,7 @@ function Entry({ slug, row, index, total, open, problem, actions, busy }) {
       actions.edit({
         ...row,
         photo: await preparePhoto(file, slug === "team"),
+        details: { ...row.details, placeholder: undefined },
       });
     } catch {
       setError(
@@ -303,9 +306,11 @@ function Entry({ slug, row, index, total, open, problem, actions, busy }) {
           <label>
             {row.photo ? "Replace photo" : "Add photo"}
             <span>
-              {slug === "team"
-                ? "Cropped to a square. Ask the person before you publish it."
-                : "JPG, PNG or WebP, up to 10 MB."}
+              {row.details.placeholder
+                ? "This is a stock photo. Replace it with the member’s own."
+                : slug === "team"
+                  ? "Cropped to a 4:5 portrait. Ask the person before you publish it."
+                  : "JPG, PNG or WebP, up to 10 MB."}
             </span>
             <input
               type="file"
@@ -316,7 +321,13 @@ function Entry({ slug, row, index, total, open, problem, actions, busy }) {
           {row.photo && (
             <button
               type="button"
-              onClick={() => actions.edit({ ...row, photo: null })}
+              onClick={() =>
+                actions.edit({
+                  ...row,
+                  photo: null,
+                  details: { ...row.details, placeholder: undefined },
+                })
+              }
             >
               Remove photo
             </button>

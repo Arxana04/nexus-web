@@ -168,12 +168,7 @@ function basis(lat, lon) {
  * limb: where the horizon sits, as a fraction of the canvas height from the top.
  * onStatus: called with "ready" once the planet is drawn, or "failed".
  */
-export default function EarthHorizon({
-  hostRef,
-  limb = 0.64,
-  nightSide = false,
-  onStatus,
-}) {
+export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
   const canvasRef = useRef(null);
   const statusRef = useRef(onStatus);
   statusRef.current = onStatus;
@@ -228,7 +223,7 @@ export default function EarthHorizon({
     ])
       u[n] = gl.getUniformLocation(program, n);
 
-    const sun = nightSide ? [-0.48, 0.04, -0.88] : [-0.7, 0.42, 0.58];
+    const sun = [-0.7, 0.42, 0.58];
     const len = Math.hypot(...sun);
     gl.uniform3f(u.uSun, sun[0] / len, sun[1] / len, sun[2] / len);
 
@@ -274,10 +269,7 @@ export default function EarthHorizon({
       const lon = rad(68 + t * 0.35 + st.tilt[0] * 4);
       gl.uniformMatrix3fv(u.uBasis, false, basis(lat, lon));
       gl.uniform1f(u.uTime, t);
-      gl.uniform1f(
-        u.uFade,
-        Math.min(1, reduced.matches || nightSide ? 1 : t / 1.6),
-      );
+      gl.uniform1f(u.uFade, Math.min(1, reduced.matches ? 1 : t / 1.6));
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -313,9 +305,7 @@ export default function EarthHorizon({
     };
     canvas.addEventListener("webglcontextlost", onLoss);
 
-    // The day side barely shows at night, so skip its largest texture.
     const big =
-      !nightSide &&
       gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 &&
       Math.max(window.innerWidth, window.innerHeight) > 900;
     Promise.all([decode(big ? day4k : day2k), decode(nightUrl)])
@@ -349,7 +339,7 @@ export default function EarthHorizon({
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
     };
-  }, [hostRef, limb, nightSide]);
+  }, [hostRef, limb]);
 
   return <canvas ref={canvasRef} className="nx-earth" aria-hidden="true" />;
 }

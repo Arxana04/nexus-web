@@ -1,5 +1,8 @@
-/** Shrink a photo in the browser and return it as a WebP data URL. */
-export async function preparePhoto(file, square) {
+/**
+ * Shrink a photo in the browser and return it as a WebP data URL. Portraits are
+ * cropped to 4:5, keeping more of the top because that is where faces are.
+ */
+export async function preparePhoto(file, portrait) {
   if (
     !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
     file.size > 10 * 1024 * 1024
@@ -7,9 +10,10 @@ export async function preparePhoto(file, square) {
     throw new Error("Unsupported photo");
   const photo = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  const side = Math.min(photo.width, photo.height);
-  const width = square ? side : photo.width;
-  const height = square ? side : photo.height;
+  const width = portrait
+    ? Math.min(photo.width, photo.height * 0.8)
+    : photo.width;
+  const height = portrait ? Math.min(photo.height, width / 0.8) : photo.height;
   const scale = Math.min(1, 1200 / Math.max(width, height));
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
@@ -18,7 +22,7 @@ export async function preparePhoto(file, square) {
     .drawImage(
       photo,
       (photo.width - width) / 2,
-      (photo.height - height) / 2,
+      (photo.height - height) * (portrait ? 0.2 : 0.5),
       width,
       height,
       0,

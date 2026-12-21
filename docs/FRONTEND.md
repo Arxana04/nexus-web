@@ -152,6 +152,8 @@ export default function ExamplePage() {
 ## Imagery
 
 - Prefer real club photography (events, team, builds). Ask before publishing members' faces or names.
+- Team portraits in `pages/team/assets/portraits/` are stock stand-ins from Pexels ([free licence](https://www.pexels.com/license/)). The file name is the photo id: `https://www.pexels.com/photo/<id>/`. They carry `placeholder: true`, which the editor clears when a member's own photo is uploaded. Never describe one as the member.
+- The Team page Earth was rendered from NASA's 500 m Black Marble 2016 tiles.
 - Space imagery: NASA images are public domain; credit them in the page or footer ("NASA · ISS Expedition 74"). ESA and others have their own licences; check before use.
 - AI-generated images are allowed only for illustrations, must be labelled as such in the credits, and must never depict real members, real events or claimed club hardware.
 - Export as WebP, sized for the slot (1200px wide is plenty for cards, 2048px for full-bleed). Keep each image under about 400 KB.

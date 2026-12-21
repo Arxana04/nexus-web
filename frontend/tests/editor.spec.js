@@ -242,6 +242,39 @@ test("invalid entries are not published and are pointed out", async ({
   await expect(row.getByLabel("Event name")).toHaveValue("Backwards");
 });
 
+test("a listed member gets a new name, role, section and photo", async ({
+  page,
+}) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  await openEditor(page, "Team");
+  const row = page.locator(".entry").first();
+  await row.locator(".entry-toggle").click();
+  await expect(row).toContainText("This is a stock photo");
+  await row.getByLabel("Full name").fill("Renamed Member");
+  await row.getByLabel("Role or team").fill("Website lead");
+  await row.getByLabel("Section").selectOption("web");
+  await row.locator("input[type=file]").setInputFiles({
+    name: "own.png",
+    mimeType: "image/png",
+    buffer: await page.locator("h1").screenshot(),
+  });
+  await expect(row).not.toContainText("This is a stock photo");
+  await publish(page, "Team");
+
+  await page.goto("/team");
+  const card = page.locator("#makers li").filter({ hasText: "Renamed Member" });
+  await expect(card).toContainText("Website lead");
+  // Only a real photo is described as the person.
+  await expect(card.getByRole("img", { name: "Renamed Member" })).toHaveCount(
+    1,
+  );
+  // Everyone else kept their built-in portrait.
+  const portraits = page.locator("main li figure img");
+  await expect(portraits).toHaveCount(14);
+  await expect(portraits.first()).toHaveAttribute("src", /api\/images/);
+  await expect(page.getByText("stock photos from Pexels")).toBeVisible();
+});
+
 test("a wrong editor token is refused", async ({ page }) => {
   test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
   await page.goto("/admin");

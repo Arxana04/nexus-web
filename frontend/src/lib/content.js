@@ -3,43 +3,63 @@ import amongUs from "../pages/home/assets/events/among-us.webp";
 import sherlock from "../pages/home/assets/events/sherlock.webp";
 import upsideDown from "../pages/home/assets/events/upside-down-banner.webp";
 
+const portraits = import.meta.glob("../pages/team/assets/portraits/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+/** Stock portraits (Pexels licence, file name = photo id) until real ones. */
 const people = (group, entries) =>
-  entries.map(([name, role]) => [name, { role, group }]);
+  entries.map(([name, role, photo]) => [
+    name,
+    { role, group, placeholder: true },
+    portraits[`../pages/team/assets/portraits/${photo}.webp`],
+  ]);
 const finance = "Finance and Registration & Sponsorship and Curation";
+const web = "Junior web team";
 
 const roster = [
   ...people("executive", [
-    ["Aaroh Sinha", "President"],
-    ["Vedant Mohan Sharma", "Vice President"],
-    ["Renesh Balaji Lachireddy", "Technical Secretary"],
-    ["Maulik Sharma", "General Secretary"],
-    ["Eeshaan Singh", "Managing Director"],
-    ["Shrikar Chennamsetty", "Events Director"],
-    ["Saket Sharma", "Creative Director"],
-    ["Rahul Kumawat", "Treasurer"],
+    ["Aaroh Sinha", "President", 3400560],
+    ["Vedant Mohan Sharma", "Vice President", 5728023],
+    ["Renesh Balaji Lachireddy", "Technical Secretary", 20139590],
+    ["Maulik Sharma", "General Secretary", 4962580],
+    ["Eeshaan Singh", "Managing Director", 33261949],
+    ["Shrikar Chennamsetty", "Events Director", 36535613],
+    ["Saket Sharma", "Creative Director", 35839965],
+    ["Rahul Kumawat", "Treasurer", 26872232],
   ]),
   ...people("core", [
-    ["Tejas Narula", "TechOps Lead"],
-    ["Kavyansh", "Finance Head"],
+    ["Tejas Narula", "TechOps Lead", 3771317],
+    ["Kavyansh", "Finance Head", 12592315],
   ]),
   ...people("head", [
-    ["Labya Chandrakar", "Events"],
-    ["Aryan Tyagi", "Events"],
-    ["Lakshita", "Events"],
-    ["Reneeka Sharma", "Events"],
-    ["Dishi", "Events"],
-    ["Prachi", "Events"],
-    ["Rashi", "Marketing"],
-    ["Preksha Jain", finance],
-    ["Aditya Sarkar", finance],
-    ["Sarvagya Singh", "Operations & Logistics"],
-    ["Devpriy", "Operations & Logistics"],
-    ["Dhruv", "Operations & Logistics"],
-    ["Ridhima Gupta", "Social Media"],
-    ["Anwesha", "Graphic Design"],
-    ["Kaustav Paul", "Web Development"],
-    ["Shaaz Adil", "Web Development"],
-    ["Kaustav", "Web Development"],
+    ["Labya Chandrakar", "Events", 37720910],
+    ["Aryan Tyagi", "Events", 7580994],
+    ["Lakshita", "Events", 7688302],
+    ["Reneeka Sharma", "Events", 39308263],
+    ["Dishi", "Events", 10620268],
+    ["Prachi", "Events", 29811345],
+    ["Rashi", "Marketing", 14349071],
+    ["Preksha Jain", finance, 10041272],
+    ["Aditya Sarkar", finance, 20139545],
+    ["Sarvagya Singh", "Operations & Logistics", 4307869],
+    ["Devpriy", "Operations & Logistics", 20527073],
+    ["Dhruv", "Operations & Logistics", 16449213],
+    ["Ridhima Gupta", "Social Media", 32358666],
+    ["Anwesha", "Graphic Design", 8101969],
+    ["Kaustav Paul", "Web Development", 20139530],
+    ["Shaaz Adil", "Web Development", 19746166],
+    ["Kaustav", "Web Development", 7580940],
+  ]),
+  ...people("web", [
+    ["Jatin Pandey", web, 20604359],
+    ["Mahi Patni", web, 31241969],
+    ["Rashmi Raj", web, 30797803],
+    ["Aditya Goyal", web, 7580761],
+    ["Vivan Bhardwaj", web, 30181294],
+    ["Lakshya Agarwal", web, 38889922],
   ]),
 ];
 

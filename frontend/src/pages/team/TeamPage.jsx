@@ -1,51 +1,32 @@
-import { useRef, useState } from "react";
 import "./team.css";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
 import { entriesOf } from "../../lib/content.js";
 import { usePageContent } from "../../lib/usePageContent.js";
 import satellite from "../home/assets/satellite.webp";
-import EarthHorizon from "../home/components/EarthHorizon.jsx";
+import earthSmall from "./assets/earth-night-1440.webp";
+import earth from "./assets/earth-night-2880.webp";
 import Committees from "./Committees.jsx";
-
-const initials = (name) =>
-  name
-    .split(/\s+/)
-    .filter((_, i, words) => i === 0 || i === words.length - 1)
-    .map((word) => [...word][0])
-    .join("")
-    .toUpperCase();
+import { committees } from "./committees.js";
+import Portrait from "./Portrait.jsx";
 
 function Backdrop() {
-  const host = useRef(null);
-  const [earth, setEarth] = useState("loading");
   return (
-    <div className="nx-team-sky" ref={host} aria-hidden="true">
-      {earth === "failed" ? (
-        <div className="nx-team-globe" />
-      ) : (
-        <EarthHorizon hostRef={host} limb={0.5} nightSide onStatus={setEarth} />
-      )}
+    <div className="nx-team-sky" aria-hidden="true">
+      <img
+        className="nx-team-earth"
+        src={earth}
+        srcSet={`${earthSmall} 1440w, ${earth} 2880w`}
+        sizes="(max-width: 900px) 190vh, max(100vw, 160vh)"
+        alt=""
+        fetchpriority="high"
+      />
       <img className="nx-team-sat" src={satellite} alt="" />
     </div>
   );
 }
 
-function Portrait({ person }) {
-  if (person.image)
-    return <img src={person.image} alt={person.title} loading="lazy" />;
-  return (
-    <span className="nx-monogram" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <ellipse cx="50" cy="50" rx="46" ry="17" />
-        <circle cx="50" cy="50" r="30" />
-      </svg>
-      {initials(person.title)}
-    </span>
-  );
-}
-
-function Leader({ person, index }) {
+function Person({ person, index, code }) {
   return (
     <li
       className="nx-leader"
@@ -55,7 +36,7 @@ function Leader({ person, index }) {
       <figure>
         <Portrait person={person} />
         <span className="nx-leader-n nx-mono" aria-hidden="true">
-          NX-{String(index + 1).padStart(2, "0")}
+          {code}-{String(index + 1).padStart(2, "0")}
         </span>
       </figure>
       <h3>{person.title}</h3>
@@ -100,9 +81,13 @@ export default function TeamPage() {
   const { content } = usePageContent("team");
   const people = entriesOf(content);
   const leaders = people.filter(({ group }) => group === "executive");
+  const makers = people.filter(({ group }) => group === "web");
   const crew = ["core", "head", "member", undefined].flatMap((group) =>
     people.filter((person) => person.group === group),
   );
+  const shown = [leaders.length, crew.length, true, makers.length];
+  const number = (section) =>
+    String(shown.slice(0, section).filter(Boolean).length).padStart(2, "0");
 
   return (
     <>
@@ -111,10 +96,17 @@ export default function TeamPage() {
         label="Crew manifest"
         title={content.title}
         description={content.description}
-        readout={["On board", people.length + " people · 9 committees"]}
+        readout={[
+          "On board",
+          `${people.length} people · ${committees.length} committees`,
+        ]}
         backdrop={<Backdrop />}
+        credit="India at night · NASA Black Marble"
       >
-        <JumpLink className="nx-btn" to="leadership">
+        <JumpLink
+          className="nx-btn"
+          to={leaders.length ? "leadership" : "committees"}
+        >
           See the crew <span aria-hidden="true">→</span>
         </JumpLink>
         <JumpLink className="nx-btn nx-btn-ghost" to="committees">
@@ -131,7 +123,7 @@ export default function TeamPage() {
           <div className="nx-wrap">
             <SectionHead
               id="leaders-title"
-              index="01"
+              index={number(1)}
               label="Executive committee"
               title="Leadership"
             >
@@ -142,7 +134,12 @@ export default function TeamPage() {
             </SectionHead>
             <ul className="nx-leader-grid">
               {leaders.map((person, index) => (
-                <Leader key={person.key} person={person} index={index} />
+                <Person
+                  key={person.key}
+                  person={person}
+                  index={index}
+                  code="EC"
+                />
               ))}
             </ul>
           </div>
@@ -152,13 +149,12 @@ export default function TeamPage() {
       {crew.length > 0 && (
         <section
           className="nx-section nx-crew-section"
-          id={leaders.length ? "crew" : "leadership"}
           aria-labelledby="crew-title"
         >
           <div className="nx-wrap">
             <SectionHead
               id="crew-title"
-              index="02"
+              index={number(2)}
               label="Core committee and team heads"
               title="The crew"
             >
@@ -172,7 +168,45 @@ export default function TeamPage() {
         </section>
       )}
 
-      <Committees />
+      <Committees index={number(3)} people={people} />
+
+      {makers.length > 0 && (
+        <section
+          className="nx-section nx-makers"
+          id="makers"
+          aria-labelledby="makers-title"
+        >
+          <div className="nx-wrap">
+            <SectionHead
+              id="makers-title"
+              index={number(4)}
+              label="Web development · Junior working team"
+              title="Site makers"
+            >
+              <p className="nx-lede" data-reveal>
+                The students who designed, wrote and tested this website.
+              </p>
+            </SectionHead>
+            <ul className="nx-leader-grid nx-maker-grid">
+              {makers.map((person, index) => (
+                <Person
+                  key={person.key}
+                  person={person}
+                  index={index}
+                  code="WD"
+                />
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {people.some(({ placeholder }) => placeholder) && (
+        <p className="nx-wrap nx-stand-in">
+          Some portraits on this page are stock photos from Pexels, shown until
+          members add their own.
+        </p>
+      )}
     </>
   );
 }
