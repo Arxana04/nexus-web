@@ -1,0 +1,141 @@
+"""Typed details stored next to each event, project and team entry.
+
+`pages.items` keeps the entry's name or caption. `pages.details` holds one
+record per entry in the same order, so existing text never has to move.
+"""
+
+import re
+from datetime import date, datetime, timedelta, timezone
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+
+from fastapi import HTTPException
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    model_validator,
+)
+
+JAIPUR = timezone(timedelta(hours=5, minutes=30))
+
+
+def check_when(value: str) -> str:
+    """Accept a date, or a date and time with an explicit offset."""
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return date.fromisoformat(value).isoformat()
+    moment = datetime.fromisoformat(value)
+    if moment.tzinfo is None:
+        raise ValueError("Include the time zone, for example +05:30")
+    try:
+        moment = moment.astimezone(JAIPUR)
+    except OverflowError:
+        raise ValueError("Use a realistic year") from None
+    return moment.isoformat(timespec="minutes")
+
+
+def check_url(value: str) -> str:
+    parts = urlsplit(value)
+    if (
+        parts.scheme not in ("http", "https")
+        or not parts.hostname
+        or parts.username is not None
+        or re.search(r"[\s\\]", value)
+    ):
+        raise ValueError("Use a full https:// link")
+    return value
+
+
+When = Annotated[str, Field(max_length=40), AfterValidator(check_when)]
+Url = Annotated[str, Field(max_length=500), AfterValidator(check_url)]
+Label = Annotated[str, Field(min_length=1, max_length=120)]
+Summary = Annotated[str, Field(min_length=1, max_length=1500)]
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    archived: bool = False
+
+
+class Event(Record):
+    starts_at: When | None = None
+    ends_at: When | None = None
+    venue: Label | None = None
+    summary: Summary | None = None
+    registration_url: Url | None = None
+
+    @model_validator(mode="after")
+    def check_order(self):
+        if not self.ends_at:
+            return self
+        if not self.starts_at:
+            raise ValueError("Add a start before an end")
+        # Both values are ISO strings in Jaipur time, so text order is time
+        # order. Compare days only when either one has no time.
+        size = min(len(self.starts_at), len(self.ends_at))
+        if self.ends_at[:size] < self.starts_at[:size]:
+            raise ValueError("The event ends before it starts")
+        return self
+
+
+class Link(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    label: Annotated[str, Field(min_length=1, max_length=60)]
+    url: Url
+
+
+class Project(Record):
+    status: Literal["Planned", "In progress", "Testing", "Completed"] | None = None
+    area: Label | None = None
+    summary: Summary | None = None
+    links: list[Link] = Field(default_factory=list, max_length=5)
+
+
+class Member(Record):
+    role: Label | None = None
+    group: Literal["executive", "core", "head", "member"] | None = None
+
+
+SCHEMAS = {"events": Event, "projects": Project, "team": Member}
+
+
+def check_details(slug, entries, details, previous):
+    """Validate one record per entry and return compact values to store."""
+    if not details:
+        # An editor that does not know about records must not erase them or
+        # bring archived entries back.
+        if any(previous):
+            raise HTTPException(422, "Send details for each entry")
+        return []
+    if slug not in SCHEMAS or len(details) != len(entries):
+        raise HTTPException(422, "Details must match entries")
+    records = []
+    for index, detail in enumerate(details):
+        try:
+            record = SCHEMAS[slug].model_validate(detail)
+        except ValidationError as error:
+            problem = error.errors(include_url=False, include_context=False)[0]
+            field = ".".join(map(str, problem["loc"]))
+            message = problem["msg"].removeprefix("Value error, ")
+            raise HTTPException(
+                422, {"entry": index, "field": field, "message": message}
+            ) from None
+        records.append(record.model_dump(exclude_defaults=True))
+    return records if any(records) else []
+
+
+def public(page):
+    """Leave archived entries, their photos and their details out."""
+    details = page["details"]
+    keep = [i for i, detail in enumerate(details) if not detail.get("archived")]
+    if len(keep) == len(details):
+        return page
+    return {
+        **page,
+        **{
+            key: [page[key][i] for i in keep] if page[key] else []
+            for key in ("items", "images", "details")
+        },
+    }

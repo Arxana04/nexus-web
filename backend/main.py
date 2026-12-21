@@ -4,10 +4,12 @@ from typing import Annotated
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
 from access import DB, User, log, read_only, router
 from images import save_images
+from records import check_details, public
 
 load_dotenv()
 
@@ -39,6 +41,7 @@ class Page(BaseModel):
     images: list[int | Annotated[str, Field(max_length=1500000)] | None] = Field(
         default_factory=list, max_length=100
     )
+    details: list[dict] = Field(default_factory=list, max_length=100)
     version: int = Field(ge=1, le=2147483647)
 
 
@@ -48,15 +51,27 @@ def health(db: DB):
     return {"status": "ok"}
 
 
-@app.get("/api/pages/{slug}", response_model=Page)
-def read_page(slug: str, db: DB):
+def find_page(slug, db):
     page = db.execute(
-        "SELECT title, description, items, images, version FROM pages WHERE slug = %s",
+        "SELECT title, description, items, images, details, version FROM pages WHERE slug = %s",
         (slug,),
     ).fetchone()
     if not page:
         raise HTTPException(404, "Unknown page")
     return page
+
+
+@app.get("/api/pages/{slug}", response_model=Page)
+def read_page(slug: str, db: DB):
+    return public(find_page(slug, db))
+
+
+@app.get("/api/admin/pages/{slug}", response_model=Page)
+def read_full_page(slug: str, db: DB, user: User):
+    """Archived entries included. Publish what this returns, not the public page."""
+    if user["role"] == "editor" and slug not in user["sections"]:
+        raise HTTPException(403)
+    return find_page(slug, db)
 
 
 @app.put("/api/pages/{slug}", response_model=Page)
@@ -66,21 +81,23 @@ def publish_page(slug: str, page: Page, db: DB, user: User):
     ):
         raise HTTPException(403)
     current = db.execute(
-        "SELECT images, version FROM pages WHERE slug=%s FOR UPDATE", (slug,)
+        "SELECT images, details, version FROM pages WHERE slug=%s FOR UPDATE", (slug,)
     ).fetchone()
     if not current:
         raise HTTPException(404, "Unknown page")
     if current["version"] != page.version:
         raise HTTPException(409, "Page changed. Reload before publishing.")
+    details = check_details(slug, page.items, page.details, current["details"])
     images = save_images(db, slug, page.items, page.images, current["images"])
     log(db, user["email"], "Published", f"{slug} · revision {page.version + 1}")
     return db.execute(
         """
-        UPDATE pages SET title = %s, description = %s, items = %s, images = %s, version = version + 1
+        UPDATE pages SET title = %s, description = %s, items = %s, images = %s,
+            details = %s, version = version + 1
         WHERE slug = %s
-        RETURNING title, description, items, images, version
+        RETURNING title, description, items, images, details, version
     """,
-        (page.title, page.description, page.items, images, slug),
+        (page.title, page.description, page.items, images, Jsonb(details), slug),
     ).fetchone()
 
 
