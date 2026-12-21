@@ -232,7 +232,7 @@ export default function ProjectsPage() {
   }, [content]);
 
   const featured = useMemo(
-    () => projects.find((p) => p.featured) || projects[0] || null,
+    () => projects.find((p) => p.featured) || null,
     [projects],
   );
 
