@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import LogoMatrix from "../home/components/LogoMatrix.jsx";
 import "./roster.css";
 
-import { groups, stockPhoto } from "./members.js";
+import { groups, heads, stockPhoto } from "./members.js";
 import { imageUrl } from "../../lib/api.js";
 function Portrait({ src }) {
   const slot = useRef(null);
@@ -37,27 +37,59 @@ function Portrait({ src }) {
   );
 }
 
+function Cards({ members, photos }) {
+  return (
+    <ul>
+      {members.map(([name, role, photo]) => (
+        <li key={name}>
+          <Portrait src={imageUrl(photos.get(name)) || stockPhoto(photo)} />
+          <h3>{name}</h3>
+          <div className="member-role">
+            <span>{role}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 export default function Roster({ photos }) {
+  const executives = groups[0][1];
   return (
     <div className="roster">
-      {groups.map(([group, members]) => (
-        <section key={group}>
-          <h2>{group}</h2>
-          <ul>
-            {members.map(([name, role, photo]) => (
-              <li key={name}>
-                <Portrait
-                  src={imageUrl(photos.get(name)) || stockPhoto(photo)}
-                />
-                <h3>{name}</h3>
-                <div className="member-role">
-                  <span>{role}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
+      <section className="command panel">
+        <div className="division">
+          <h2>
+            Command <br />
+            Division
+          </h2>
+          <p>
+            The executive leadership steering Nexus towards innovation, research
+            and real-world impact.
+          </p>
+          <small>
+            NX // MUJ
+            <br />
+            26.8432° N<br />
+            75.5649° E
+          </small>
+        </div>
+        <Cards members={executives.slice(0, 2)} photos={photos} />
+      </section>
+      {groups.map(([group, members], i) => (
+        <section className="personnel" key={group}>
+          <h2>
+            {i ? "Core" : "Executive"} Personnel{" "}
+            <small>Nexus {i ? "Core" : "Executive"} Board v1.0</small>
+          </h2>
+          <Cards photos={photos} members={i ? members : members.slice(2)} />
         </section>
       ))}
+      <section className="personnel team-heads">
+        <h2>
+          Team Heads <span>2026–2027</span>
+        </h2>
+        <Cards photos={photos} members={heads} />
+      </section>
     </div>
   );
 }

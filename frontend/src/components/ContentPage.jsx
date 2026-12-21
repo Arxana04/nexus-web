@@ -36,14 +36,19 @@ export default function ContentPage({ page }) {
   const content = usePageContent(page);
   return <PageBody page={page} content={content} />;
 }
-export function PageBody({ page, content }) {
+export function PageBody({ page, content, children }) {
   if (!content) return <p className="page-status">Loading…</p>;
 
   return (
     <section className="page">
-      <p className="eyebrow">Nexus Space-Tech Club</p>
-      <h1>{content.title}</h1>
-      <p className="page-intro">{content.description}</p>
+      {children ?? (
+        <>
+          {" "}
+          <p className="eyebrow">Nexus Space-Tech Club</p>
+          <h1>{content.title}</h1>
+          <p className="page-intro">{content.description}</p>
+        </>
+      )}
       {content.items.length > 0 && (
         <ul className="content-list">
           {content.items.map((item, index) => (

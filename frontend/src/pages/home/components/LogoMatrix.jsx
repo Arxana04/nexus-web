@@ -381,6 +381,9 @@ export default function LogoMatrix({
       state.textures.forEach((t) => gl.deleteTexture(t));
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
+      // Release offscreen portrait contexts before the browser evicts the globe.
+      if (portrait && !canvas.isConnected)
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [hostRef, slotRef, src, aspect, cols, portrait]);
 

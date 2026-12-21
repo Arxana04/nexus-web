@@ -1,0 +1,228 @@
+.team-list button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.team-sky .orbital-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.team-layout {
+  display: grid;
+  grid-template-columns: 32% 39% 29%;
+  align-items: center;
+}
+.team-sky {
+  position: relative;
+
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.team-stars {
+  width: 88%;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px #38baff);
+}
+.sky-star {
+  fill: #eef5ff;
+  transition:
+    transform 0.32s ease,
+    filter 0.32s ease;
+}
+.sky-star.is-active {
+  fill: white;
+  transform: scale(1.7);
+  filter: drop-shadow(0 0 5px #b0d4ff) drop-shadow(0 0 10px #008dff);
+}
+.team-track {
+  --track: 38px;
+  align-self: start;
+  position: relative;
+}
+.team-list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.team-list::before {
+  content: "";
+  position: absolute;
+  inset-block: -10px -42px;
+  left: calc(var(--track) / 2);
+  width: 1px;
+  background: linear-gradient(
+    transparent,
+    #b9caffb3 9%,
+    #a6baff8c 85%,
+    transparent
+  );
+  pointer-events: none;
+}
+.team-list button {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--track) 2.4ch 1fr;
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+  width: 100%;
+  height: 100%;
+  min-height: clamp(48px, 4.4vw, 65px);
+  text-align: left;
+  color: var(--silver);
+  font: 500 clamp(15px, 1.28vw, 19px)/1.3 var(--title);
+  transition: color 0.2s;
+}
+.team-number {
+  color: var(--accent);
+  font: 400 0.95em/1 var(--mono);
+  letter-spacing: 0.04em;
+}
+.team-dot {
+  position: relative;
+  justify-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8beaff;
+  box-shadow: 0 0 7px #49bcff;
+}
+.team-cursor {
+  position: absolute;
+  left: calc(var(--track) / 2);
+  translate: -50% -50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+  transition: top 0.36s cubic-bezier(0.22, 0.72, 0.24, 1);
+  background: white;
+  box-shadow:
+    0 0 5px 1px white,
+    0 0 14px 4px #44c9ff,
+    0 0 28px 8px #199aff66;
+}
+.team-cursor::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: var(--track);
+  height: 50px;
+  background: radial-gradient(
+    ellipse,
+    white 7%,
+    #e2e7ff 20%,
+    #a6b6ff99 55%,
+    transparent 72%
+  );
+  clip-path: polygon(
+    50% 0,
+    54% 43%,
+    60% 47%,
+    100% 50%,
+    60% 53%,
+    54% 57%,
+    50% 100%,
+    46% 57%,
+    40% 53%,
+    0 50%,
+    40% 47%,
+    46% 43%
+  );
+}
+.team-list button:is(.is-lit, :focus-visible, [aria-pressed="true"]),
+.team-list .is-lit .team-number {
+  color: white;
+  text-shadow: 0 0 12px #abc6ff88;
+}
+.team-site .committees {
+  display: block;
+  padding: 4% 3% 6%;
+  --accent: #acccfa;
+  --accent-strong: #258fff;
+  --indigo: #032f58;
+  --silver: #d2ddf0;
+  --title: var(--f-display);
+  --mono: var(--f-mono);
+}
+.team-site .committees h2 {
+  margin: 0 0 2rem 1.65em;
+}
+.team-details {
+  padding: clamp(16px, 1.8vw, 28px);
+  background: linear-gradient(140deg, #b0dbff14, #428aff06 55%, #59ccff0a);
+  -webkit-backdrop-filter: blur(7px) saturate(130%);
+  backdrop-filter: blur(7px) saturate(130%);
+  border: 1px solid #94d6ff38;
+  border-top-color: #cceaff61;
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 36px #0002;
+  color: #d4e1f1;
+  font: 400 clamp(14px, 1.1vw, 17px)/1.5 var(--title);
+}
+.team-details h3 {
+  font: 600 clamp(21px, 2vw, 30px)/1.12 var(--tech);
+  color: white;
+  margin: 12px 0;
+}
+.team-details small {
+  font: 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--aqua);
+}
+@media (max-width: 1040px) {
+  .team-layout {
+    grid-template-columns: 47% 53%;
+  }
+  .team-track {
+    grid-row: 1/3;
+  }
+  .team-sky {
+    width: min(100%, 310px);
+    justify-self: center;
+  }
+}
+@media (max-width: 700px) {
+  .team-layout {
+    grid-template-columns: 100%;
+  }
+  .team-track {
+    grid-row: 2;
+  }
+  .team-site .committees {
+    padding: 32px 5%;
+  }
+  .team-site .committees h2 {
+    margin: 0 0 0 1.4em;
+    font-size: clamp(18px, 5.7vw, 25px);
+  }
+  .team-sky {
+    width: min(76%, 260px);
+  }
+  .team-track {
+    --track: 25px;
+  }
+  .team-list button {
+    font-size: 14px;
+    min-height: 43px;
+  }
+  .team-details {
+    margin-top: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .committees * {
+    transition: none;
+  }
+}

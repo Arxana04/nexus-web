@@ -26,7 +26,27 @@ export const groups = [
   ],
 ];
 
-export const members = groups.flatMap(([, entries]) => entries);
+const finance = "Finance and Registration & Sponsorship and Curation";
+export const heads = [
+  ["Labya Chandrakar", "Events", "women-12"],
+  ["Aryan Tyagi", "Events", "men-17"],
+  ["Lakshita", "Events", "women-21"],
+  ["Reneeka Sharma", "Events", "women-26"],
+  ["Dishi", "Events", "women-31"],
+  ["Prachi", "Events", "women-39"],
+  ["Rashi", "Marketing", "women-49"],
+  ["Preksha Jain", finance, "women-57"],
+  ["Aditya Sarkar", finance, "men-23"],
+  ["Sarvagya Singh", "Operations & Logistics", "men-27"],
+  ["Devpriy", "Operations & Logistics", "men-39"],
+  ["Dhruv", "Operations & Logistics", "men-41"],
+  ["Ridhima Gupta", "Social Media", "women-62"],
+  ["Anwesha", "Graphic Design", "women-72"],
+  ["Kaustav Paul", "Web Development", "men-57"],
+  ["Shaaz Adil", "Web Development", "men-72"],
+  ["Kaustav", "Web Development", "men-78"],
+];
+export const members = [...groups.flatMap(([, entries]) => entries), ...heads];
 export const stockPhoto = (photo) =>
   import.meta.env.BASE_URL + "team/" + photo + ".jpg";
 
