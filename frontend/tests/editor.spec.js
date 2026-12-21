@@ -34,20 +34,6 @@ const forms = {
     },
     shown: ["Radio"],
   },
-  Events: {
-    add: "+ Add event",
-    name: "Event name",
-    async fill(row) {
-      const starts = row.getByRole("group", { name: "Starts" });
-      await starts.getByLabel("Date").fill("2099-01-10");
-      await starts.getByLabel("Time in Jaipur").fill("14:00");
-      await row.getByLabel("Venue").fill("Test lobby");
-      await row
-        .getByLabel("Registration link")
-        .fill("https://example.org/register");
-    },
-    shown: ["10 January 2099", "2:00 pm IST", "Test lobby", "Register"],
-  },
   Projects: {
     add: "+ Add project",
     name: "Project name",
@@ -148,6 +134,52 @@ for (const [section, form] of Object.entries(forms)) {
     await expect(visitor.getByText("Test entry")).toHaveCount(0);
   });
 }
+
+test("publish, archive and delete a typed event", async ({ page }) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  // The Events page is not built yet (#5), so check what visitors can read.
+  const published = async () => {
+    const content = await (await page.request.get("/api/pages/events")).json();
+    const index = content.items.indexOf("Test entry");
+    return index < 0
+      ? null
+      : { ...content.details[index], photo: Boolean(content.images[index]) };
+  };
+  await openEditor(page, "Events");
+  await page.getByRole("button", { name: "+ Add event" }).click();
+  const row = page.locator(".entry").last();
+  await row.getByLabel("Event name").fill("Test entry");
+  const starts = row.getByRole("group", { name: "Starts" });
+  await starts.getByLabel("Date").fill("2099-01-10");
+  await starts.getByLabel("Time in Jaipur").fill("14:00");
+  await row.getByLabel("Venue").fill("Test lobby");
+  await row
+    .getByLabel("Registration link")
+    .fill("https://example.org/register");
+  await row.locator("input[type=file]").setInputFiles({
+    name: "test.png",
+    mimeType: "image/png",
+    buffer: await page.locator("h1").screenshot(),
+  });
+  await expect(row.locator("img")).toBeVisible();
+  await publish(page, "Events");
+  expect(await published()).toEqual({
+    starts_at: "2099-01-10T14:00+05:30",
+    venue: "Test lobby",
+    registration_url: "https://example.org/register",
+    photo: true,
+  });
+  await row.getByRole("button", { name: "Archive" }).click();
+  await publish(page, "Events");
+  expect(await published()).toBeNull();
+  await row.getByRole("button", { name: "Restore to page" }).click();
+  await publish(page, "Events");
+  expect(await published()).toMatchObject({ venue: "Test lobby" });
+  page.once("dialog", (dialog) => dialog.accept());
+  await row.getByRole("button", { name: "Delete entry" }).click();
+  await publish(page, "Events");
+  expect(await published()).toBeNull();
+});
 
 test("reorder entries and keep keyboard focus", async ({ page }) => {
   test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");

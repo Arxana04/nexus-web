@@ -110,6 +110,8 @@ Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Oth
 
 ### Building another page
 
+About Us and Events currently have only the header and footer. Build them in `AboutPage.jsx` and `EventsPage.jsx`.
+
 Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
 
 ```jsx
@@ -161,7 +163,7 @@ export default function ExamplePage() {
 - Short, plain sentences. Say what Nexus does, not adjectives about it.
 - Facts must be real: department (CSE), established December 2020, faculty coordinator, membership fee. Check with the club before adding numbers.
 - Page text that editors manage comes from `usePageContent(slug)` with fallback copy in `lib/content.js`. Event, project and team fields are defined in [`records.py`](../backend/records.py). Design for long and short titles and for an empty list.
-- Times are Indian Standard Time; use `IstClock` or the helpers in `lib/events.js`.
+- Times are Indian Standard Time; use `IstClock` or format with `Asia/Kolkata`.
 
 ## Accessibility checklist
 
