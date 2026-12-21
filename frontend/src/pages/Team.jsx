@@ -1,3 +1,4 @@
+import { Instruments } from "./team/decorations/Instruments.jsx";
 import { useRef, useState } from "react";
 import "@fontsource/chakra-petch/latin-600.css";
 import EarthHorizon from "./home/components/EarthHorizon.jsx";
@@ -32,6 +33,7 @@ export default function Team() {
         }}
       >
         <div className="personnel-hero" ref={hero}>
+          <Instruments variant="hero" />
           <div className="team-orbit" aria-hidden="true">
             {earth !== "ready" && <div className="team-globe-fallback" />}
             <EarthHorizon

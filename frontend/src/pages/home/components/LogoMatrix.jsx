@@ -59,7 +59,7 @@ void main(){
   vec2 samplePx=center-d*lens*.32;
 
   vec4 L=logoAt(samplePx);
-  float cover=L.a;
+  float cover=uPortrait ? dot(L.rgb,vec3(.299,.587,.114)) : L.a;
   float h=hash(cid);
 
   vec2 mid=uRect.xy+uRect.zw*.5;
@@ -96,7 +96,7 @@ void main(){
     vec3 base=logoAt(frag).rgb;
     float gray=dot(base,vec3(.299,.587,.114));
     vec3 cool=mix(gray*vec3(.65,.84,1.),base,.22);
-    vec3 matrix=cool*.73+col*vec3(.20,.34,.42);
+    vec3 matrix=cool*.52+col*vec3(.38,.82,1.)+g*vec3(.08,.27,.36);
     gl_FragColor=vec4(mix(matrix,crisp.rgb,reveal),1.);
     return;
   }
@@ -354,7 +354,7 @@ export default function LogoMatrix({
         state.textures.push(texture(gl, makeAtlas(), true));
         gl.uniform1i(u.uLogo, 0);
         gl.uniform1i(u.uAtlas, 1);
-        state.introStart = performance.now() + 250;
+        state.introStart = performance.now() + (portrait ? -2750 : 250);
         layout();
         ro.observe(host);
         ro.observe(slot);

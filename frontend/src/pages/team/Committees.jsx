@@ -1,3 +1,4 @@
+import { Instruments } from "./decorations/Instruments.jsx";
 import { useState } from "react";
 import { OrbitalGuides } from "./OrbitalGuides.jsx";
 import "./committees.css";
@@ -103,6 +104,7 @@ export default function Committees() {
   const team = teams[active];
   return (
     <section className="committees panel" id="committees">
+      <Instruments variant="network" />
       <h2>The Committees</h2>
       <div className="team-layout">
         <div className="team-track">

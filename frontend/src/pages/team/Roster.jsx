@@ -1,10 +1,11 @@
+import { Instruments, Trajectories } from "./decorations/Instruments.jsx";
 import { useEffect, useRef, useState } from "react";
 import LogoMatrix from "../home/components/LogoMatrix.jsx";
 import "./roster.css";
 
 import { groups, heads, stockPhoto } from "./members.js";
 import { imageUrl } from "../../lib/api.js";
-function Portrait({ src }) {
+function Portrait({ src, started }) {
   const slot = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -18,14 +19,14 @@ function Portrait({ src }) {
   return (
     <div className="member-photo">
       <div ref={slot} className="member-art">
-        <img src={src} alt="" loading="lazy" />
-        {visible && (
+        {started && <img src={src} alt="" />}
+        {started && visible && (
           <LogoMatrix
             hostRef={slot}
             slotRef={slot}
             src={src}
             aspect={1}
-            cols={60}
+            cols={36}
             portrait
           />
         )}
@@ -38,11 +39,40 @@ function Portrait({ src }) {
 }
 
 function Cards({ members, photos }) {
+  const list = useRef(null);
+  const [started, setStarted] = useState(() => new Set());
+  useEffect(() => {
+    const timers = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      let delay = 0;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          setStarted((previous) =>
+            new Set(previous).add(target.dataset.member),
+          );
+        }, delay);
+        timers.add(timer);
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          delay += 150;
+      }
+    });
+    for (const card of list.current.children) observer.observe(card);
+    return () => {
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, []);
   return (
-    <ul>
+    <ul ref={list}>
       {members.map(([name, role, photo]) => (
-        <li key={name}>
-          <Portrait src={imageUrl(photos.get(name)) || stockPhoto(photo)} />
+        <li key={name} data-member={name}>
+          <Portrait
+            started={started.has(name)}
+            src={imageUrl(photos.get(name)) || stockPhoto(photo)}
+          />
           <h3>{name}</h3>
           <div className="member-role">
             <span>{role}</span>
@@ -56,7 +86,9 @@ export default function Roster({ photos }) {
   const executives = groups[0][1];
   return (
     <div className="roster">
+      <Trajectories />
       <section className="command panel">
+        <Instruments variant="command" />
         <div className="division">
           <h2>
             Command <br />
@@ -77,17 +109,17 @@ export default function Roster({ photos }) {
       </section>
       {groups.map(([group, members], i) => (
         <section className="personnel" key={group}>
+          <Instruments variant={i ? "core" : "executive"} />
           <h2>
             {i ? "Core" : "Executive"} Personnel{" "}
-            <small>Nexus {i ? "Core" : "Executive"} Board v1.0</small>
+            <small>Nexus {i ? "Core" : "Executive"} Board</small>
           </h2>
           <Cards photos={photos} members={i ? members : members.slice(2)} />
         </section>
       ))}
       <section className="personnel team-heads">
-        <h2>
-          Team Heads <span>2026–2027</span>
-        </h2>
+        <Instruments variant="heads" />
+        <h2>Team Heads</h2>
         <Cards photos={photos} members={heads} />
       </section>
     </div>

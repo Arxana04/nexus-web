@@ -160,3 +160,7 @@
 .team-orbit {
   overflow: hidden;
 }
+
+.nx-home.team-footer {
+  min-height: 0;
+}

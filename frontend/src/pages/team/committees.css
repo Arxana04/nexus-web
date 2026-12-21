@@ -166,7 +166,9 @@
   border: 1px solid #94d6ff38;
   border-top-color: #cceaff61;
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 36px #0002;
+  box-shadow:
+    inset 0 1px 0 #ffffff0f,
+    0 12px 36px #0002;
   color: #d4e1f1;
   font: 400 clamp(14px, 1.1vw, 17px)/1.5 var(--title);
 }
