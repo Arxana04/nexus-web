@@ -1,5 +1,7 @@
 # Team preview on GitHub Pages
 
+For same-origin HTTPS staging, backup verification and rollback, see the [release rehearsal](RELEASE.md).
+
 React runs on GitHub Pages. FastAPI runs on [Render Free](https://render.com/docs/free) and connects to [Neon Free](https://neon.com/pricing) over TLS. Check both dashboards for usage limits. The API can take about a minute to wake after 15 minutes of inactivity. Use sample data for review. Use Google accounts for the hosted editor.
 
 ## Set up once after merging
