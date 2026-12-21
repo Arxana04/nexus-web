@@ -9,7 +9,7 @@ services:
       (cd frontend && npm ci && VITE_API_URL="" npm run build)
       pip install uv==0.13.6
       cd backend && uv sync --locked --no-dev
-    startCommand: cd backend && .venv/bin/alembic upgrade head && exec .venv/bin/uvicorn release:app --host 0.0.0.0 --port $PORT
+    startCommand: cd backend && .venv/bin/python -m staging && exec .venv/bin/python -m uvicorn release:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION

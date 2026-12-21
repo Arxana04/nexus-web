@@ -2,15 +2,22 @@ import os
 from typing import Annotated
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
-from access import DB, User, log, router
+from access import DB, User, log, read_only, router
 from images import save_images
 
 load_dotenv()
-app = FastAPI(title="Nexus MUJ")
+
+
+async def check_write_access(request: Request):
+    if request.method not in ("GET", "HEAD", "OPTIONS") and read_only():
+        raise HTTPException(503, "Editing is temporarily paused")
+
+
+app = FastAPI(title="Nexus MUJ", dependencies=[Depends(check_write_access)])
 app.include_router(router)
 if origin := os.getenv("FRONTEND_ORIGIN"):
     app.add_middleware(

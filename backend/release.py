@@ -7,23 +7,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from main import app
+from staging import validate_settings
 
 if os.getenv("RENDER"):
-    if not all(
-        os.getenv(key, "").strip()
-        for key in ("DATABASE_URL", "GOOGLE_CLIENT_ID", "SUPER_ADMIN_EMAIL")
-    ):
-        raise RuntimeError(
-            "Configure the managed database and Google sign-in before staging"
-        )
-    if (
-        os.getenv("ADMIN_TOKEN")
-        or os.getenv("ALLOW_LOCAL_TOKEN") == "1"
-        or os.getenv("FRONTEND_ORIGIN")
-    ):
-        raise RuntimeError(
-            "Remove development credentials and cross-origin settings from staging"
-        )
+    validate_settings()
 
 dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")

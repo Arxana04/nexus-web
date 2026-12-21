@@ -65,6 +65,18 @@ for (const section of ["Team", "Events", "Projects"]) {
   });
 }
 
+test("paused editor explains why editing is unavailable", async ({ page }) => {
+  await page.route("**/api/admin/config", (route) =>
+    route.fulfill({ json: { local: false, client_id: null, read_only: true } }),
+  );
+  await page.goto("/admin");
+  await expect(page.getByRole("alert")).toContainText(
+    "Editing is temporarily paused",
+  );
+  await expect(page.getByLabel("Editor token")).toHaveCount(0);
+  await expect(page.getByText("Publish changes")).toHaveCount(0);
+});
+
 test("Google owner manages access and signs out", async ({ page }) => {
   let members = [];
   await page.route("https://accounts.google.com/gsi/client", (route) =>

@@ -17,6 +17,10 @@ export async function request(path, token, body) {
       `Too many sign-in attempts. Try again in ${seconds} seconds.`,
     );
   }
+  if (response.status === 503)
+    throw new Error(
+      "Editing is temporarily unavailable. Please try again later.",
+    );
   if (!response.ok)
     throw new Error(
       response.status === 401
@@ -31,12 +35,20 @@ export async function request(path, token, body) {
 export function Login({ onLogin }) {
   const button = useRef(null);
   const [error, setError] = useState("");
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     let active = true;
     const script = document.createElement("script");
     request("config")
-      .then(({ client_id, local }) => {
+      .then(({ client_id, local, read_only }) => {
         if (!active) return;
+        if (read_only) {
+          setPaused(true);
+          setError(
+            "Editing is temporarily paused. Public pages are still available.",
+          );
+          return;
+        }
         if (!client_id) {
           if (local) onLogin({ role: "local" });
           else setError("Google sign-in is awaiting server configuration.");
@@ -78,7 +90,7 @@ export function Login({ onLogin }) {
     <main className="editor">
       <p className="eyebrow">Nexus / MUJ</p>
       <h1>Club administration</h1>
-      <p>Use your approved Google account.</p>
+      {!paused && <p>Use your approved Google account.</p>}
       <div ref={button} />
       <p role="alert">{error}</p>
     </main>

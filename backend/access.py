@@ -31,6 +31,10 @@ def owner():
     return os.getenv("SUPER_ADMIN_EMAIL", "").strip().lower()
 
 
+def read_only():
+    return os.getenv("EDITOR_READ_ONLY", "0") != "0"
+
+
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -94,6 +98,8 @@ Owner = Annotated[dict, Depends(require_owner)]
 
 @router.get("/config")
 def config(request: Request):
+    if read_only():
+        return {"client_id": None, "local": False, "read_only": True}
     return {
         "client_id": os.getenv("GOOGLE_CLIENT_ID"),
         "local": local_enabled(request),

@@ -16,6 +16,7 @@ URL = "/api/pages/events"
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("EDITOR_READ_ONLY", raising=False)
     monkeypatch.setenv("ALLOW_LOCAL_TOKEN", "1")
     monkeypatch.setenv("ADMIN_TOKEN", TOKEN)
     with (
@@ -111,6 +112,45 @@ def test_reject_bad_image(client, bad):
         == 422
     )
     assert client.get(URL).json() == data
+
+
+def test_read_only_preserves_public_pages_and_blocks_existing_sessions(
+    client, monkeypatch
+):
+    from access import id_token
+
+    page = client.get(URL).json()
+    monkeypatch.setenv("EDITOR_READ_ONLY", "1")
+    assert client.put(URL, json=page, headers=AUTH).status_code == 503
+    monkeypatch.setenv("EDITOR_READ_ONLY", "0")
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "club-client")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "owner@gmail.com")
+    claims = {"email": "owner@gmail.com", "email_verified": True, "sub": "owner"}
+    monkeypatch.setattr(id_token, "verify_oauth2_token", lambda *a, **kw: claims)
+    body = {"credential": "test"}
+    login = client.post("/api/admin/login", json=body).json()
+    headers = {"Authorization": "Bearer " + login["token"]}
+    history = client.get("/api/admin/activity", headers=headers).json()
+
+    monkeypatch.setenv("EDITOR_READ_ONLY", "1")
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/admin/config").json() == {
+        "client_id": None,
+        "local": False,
+        "read_only": True,
+    }
+    assert client.post("/api/admin/login", json=body).status_code == 503
+    assert client.post("/api/admin/logout", headers=headers).status_code == 503
+    assert client.put(URL, headers=headers, json=page).status_code == 503
+    grant = {"email": "other@gmail.com", "role": "viewer"}
+    assert (
+        client.put("/api/admin/members", headers=headers, json=grant).status_code == 503
+    )
+    assert client.get(URL).json() == page
+    assert client.get("/api/admin/activity", headers=headers).json() == history
+
+    monkeypatch.setenv("EDITOR_READ_ONLY", "0")
+    assert client.put(URL, headers=headers, json=page).status_code == 200
 
 
 def test_google_roles_and_revocation(client, monkeypatch):

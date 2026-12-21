@@ -16,7 +16,12 @@ test("same-origin API, admin configuration and HTTPS", async ({
   expect(await health.json()).toEqual({ status: "ok" });
   const config = await (await request.get("/api/admin/config")).json();
   expect(config.local).toBe(!process.env.STAGING_URL);
-  if (process.env.STAGING_URL) expect(config.client_id).toBeTruthy();
+  if (process.env.STAGING_URL) {
+    if (process.env.EDITOR_READ_ONLY === "1") {
+      expect(config.read_only).toBe(true);
+      expect(config.client_id).toBeNull();
+    } else expect(config.client_id).toBeTruthy();
+  }
   for (const path of ["/api/admin/members", "/api/admin/activity"]) {
     expect((await request.get(path)).status()).toBe(401);
   }
