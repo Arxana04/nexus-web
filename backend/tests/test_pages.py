@@ -226,3 +226,27 @@ def test_google_token_checks(client, monkeypatch):
         == 401
     )
     assert sign().json()["role"] == "super_admin"
+
+
+def test_publish_finishes_transaction_before_sending_success(client):
+    # The visitor can reload as soon as the editor receives the response.
+    connection = app.dependency_overrides[database]()
+    finished = False
+
+    def transaction():
+        nonlocal finished
+        yield connection
+        finished = True
+
+    async def check_response(scope, receive, send):
+        async def observe(message):
+            if message["type"] == "http.response.start":
+                assert finished
+            await send(message)
+
+        await app(scope, receive, observe)
+
+    page = client.get(URL).json()
+    app.dependency_overrides[database] = transaction
+    with TestClient(check_response) as editor:
+        assert editor.put(URL, json=page, headers=AUTH).status_code == 200

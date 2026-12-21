@@ -1,6 +1,7 @@
 import { Access, Login, request } from "./Access.jsx";
+import { teamRows } from "./team/members.js";
 import PhotoEntries from "./PhotoEntries.jsx";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { pageUrl } from "../lib/api.js";
 import "./Admin.css";
@@ -111,16 +112,18 @@ function Editor({ slug, token, setToken, readonly }) {
   const supportsPhotos =
     ["team", "events", "projects"].includes(slug) &&
     Array.isArray(page?.images);
-  function load(data) {
-    setRows(
-      data.items.map((text, index) => ({
+  const load = useCallback(
+    (data) => {
+      const entries = data.items.map((text, index) => ({
         key: index,
         text,
         photo: data.images?.[index] ?? null,
-      })),
-    );
-    setPage(data);
-  }
+      }));
+      setRows(slug === "team" ? teamRows(entries) : entries);
+      setPage(data);
+    },
+    [slug],
+  );
   useEffect(() => {
     const controller = new AbortController();
     fetch(url, { signal: controller.signal, cache: "no-store" })
@@ -134,7 +137,7 @@ function Editor({ slug, token, setToken, readonly }) {
           report("Cannot load content. Check the API and reload.");
       });
     return () => controller.abort();
-  }, [url]);
+  }, [url, load]);
 
   async function publish(event) {
     event.preventDefault();
