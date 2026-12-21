@@ -171,8 +171,9 @@ export const fallbackContent = {
     items: [],
   },
   contact: {
-    title: "Contact",
-    description: "Get in touch with the Nexus Space-Tech Club.",
+    title: "Contact us",
+    description:
+      "Have a question, an idea, or want to build something together? We’d love to hear from you.",
     items: [],
   },
 };
