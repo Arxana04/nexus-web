@@ -18,7 +18,7 @@ float fbm(vec2 p){return vnoise(p)*.5+vnoise(p*2.03+7.1)*.27+vnoise(p*4.1+3.7)*.
 `;
 
 const REVEAL_VERT = `
-uniform float uScan;
+uniform float uScan,uTime;
 varying vec3 vW;
 varying float vFront;
 `;
@@ -211,11 +211,11 @@ export const WALL_PAINT = `
     col=mix(col,dark,slots);
     col=mix(col,white,max(line(v,8.2,.13,w.y),line(v,top-1.65,.1,w.y)));
   }else if(style<2.5){
-    /* Academic Blocks 1 and 2: sandstone, open galleries, red eaves. */
+    /* Courtyards of Academic Blocks 1 and 2: open galleries, red eaves. */
     float n=max(1.,floor(len/4.2)),bay=len/n,id=floor(u/bay);
     float x=(fract(u/bay)-.5)*bay;
     float course=max(line(mod(v,.6),.0,.03,w.y),line(mod(u+.6*floor(v/.6),1.2),.0,.02,w.x));
-    col=vec3(.55,.40,.25)*(1.-.18*course*smoothstep(.12,.02,w.y));
+    col=vec3(.64,.36,.06)*(1.-.1*course*smoothstep(.12,.02,w.y));
     float eave=smoothstep(top-2.2-w.y,top-2.2+w.y,v);
     float f=floor((v-4.8)/4.),y=mod(v-4.8,4.);
     float upper=step(4.8,v)*(1.-eave);
@@ -287,8 +287,53 @@ export const WALL_PAINT = `
     col=mix(col,vec3(.3,.24,.17),open);
     col=mix(col,mix(glass,vec3(.2,.12,.07),bars),pane);
     glow+=vec3(1.,.5,.18)*pane*(1.-bars*.85)*uNight*(.7+.4*vnoise(q*.8));
-  }else{
+  }else if(style<7.5){
     col=vec3(.76,.64,.48);
+  }else{
+    /* The outer faces of Academic Blocks 1 and 2: mustard yellow, an arcade
+       below, tall white screens above it, then a row of low windows. */
+    float n=max(1.,floor(len/4.1)),bay=len/n,id=floor(u/bay);
+    float x=(fract(u/bay)-.5)*bay;
+    col=vec3(.68,.37,.045);
+    if(len<12.){
+      /* Corner towers. */
+      float f=floor((v-3.)/3.7),y=mod(v-3.,3.7);
+      vec2 p=vec2(u-len*.5,y-1.9),q=p-slope*.3;
+      float open=slab(p,vec2(len*.27,.52),w)*step(3.,v)*step(v,top-3.4);
+      float pane=slab(q,vec2(len*.27,.52),w)*open;
+      float bars=line(mod(q.x,1.1),.55,.04,w.x);
+      col=mix(col,vec3(.2,.12,.03),open);
+      col=mix(col,mix(glass,vec3(.12),bars),pane);
+      glow+=lamp(vec2(f,7.),.8)*pane*(1.-bars*.8);
+    }else{
+      vec2 p=vec2(x,v);
+      float low=arch(p,bay*.37,0.,2.2,w);
+      col=mix(col,vec3(.055,.034,.018)*(.6+smoothstep(4.,0.,v)),low);
+      glow+=vec3(1.,.52,.2)*low*uNight*(.35+.35*hash1(vec2(id,vSeed)));
+      float group=step(mod(id,6.),3.5);
+      vec2 a=vec2(x,v-5.7),qa=a-slope*.3;
+      float half1=mix(bay*.2,bay*.34,group);
+      float tall=mix(2.1,3.7,group);
+      float frame=arch(a,half1+.16,-.12,tall,w);
+      float open=arch(a,half1,0.,tall,w);
+      float pane=arch(qa,half1,0.,tall,w)*open;
+      float net=mix(max(line(qa.x,0.,.04,w.x),line(mod(qa.y,1.2),.6,.04,w.y)),jaali(qa,w),group);
+      col=mix(col,mix(vec3(.5,.26,.04),white,group),frame);
+      col=mix(col,white*.3,open);
+      col=mix(col,mix(dark,white*.95,net),pane);
+      glow+=lamp(vec2(id,2.),.72)*pane*(1.-net)*1.3;
+      float shown=step(12.,top-1.);
+      vec2 b=vec2(x,v-(top-3.05)),qb=b-slope*.25;
+      float slot=slab(b,vec2(bay*.34,.45),w)*shown;
+      float sheet=slab(qb,vec2(bay*.34,.45),w)*slot;
+      col=mix(col,vec3(.2,.12,.03),slot);
+      col=mix(col,glass,sheet);
+      glow+=lamp(vec2(id,5.),.6)*sheet;
+      col=mix(col,vec3(.8,.62,.36),line(v,top-4.1,.09,w.y));
+    }
+    float notch=line(mod(u,2.4),1.,.09,w.x)+line(mod(u,2.4),1.4,.09,w.x);
+    col=mix(col,dark,clamp(notch,0.,1.)*line(v,top-.95,.4,w.y));
+    col=mix(col,vec3(.8,.5,.12),line(v,top-.1,.12,w.y));
   }
 
   col*=.86+.26*dirt;

@@ -1284,7 +1284,7 @@ a.nx-tick:hover .nx-tick-go {
 .nx-campus {
   --p: 0;
   position: relative;
-  height: 640vh;
+  height: 860vh;
   background: #000;
 }
 
@@ -1543,7 +1543,7 @@ a.nx-tick:hover .nx-tick-go {
 
 @media (max-width: 760px) {
   .nx-campus {
-    height: 560vh;
+    height: 740vh;
   }
 
   .nx-campus-hud {

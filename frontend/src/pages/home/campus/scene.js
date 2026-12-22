@@ -42,15 +42,18 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { createPace } from "../lib/pace.js";
 import {
   DOME,
+  GATE,
   HALF,
   drawGround,
   drawLight,
   freeSpace,
   fromDome,
+  fromGate,
   random,
 } from "./ground.js";
-import { DOME_Y, buildCampus, buildSatellite, samplePoints } from "./model.js";
+import { DOME_Y, buildCampus, samplePoints } from "./model.js";
 import { roads } from "./plan.js";
+import { buildSatellite } from "./satellite.js";
 import { NOISE, SCAN, reveal } from "./shaders.js";
 
 /*
@@ -64,17 +67,36 @@ const { clamp, lerp, smoothstep } = MathUtils;
 const over = (p, from, to) => smoothstep(p, from, to);
 
 /** [progress, camera x y z, looking at x y z] */
+const past = (side, along, y) => {
+  const [x, z] = fromGate(side, along);
+  return [x, y, z];
+};
+const before = (side, out, y) => {
+  const [x, z] = fromDome(side, out);
+  return [x, y, z];
+};
 const FLIGHT = [
   [0, 330, 980, 860, 20, 0, 60],
-  [0.13, 40, 640, 860, 0, 0, 70],
-  [0.27, -470, 330, 560, -40, 0, 70],
-  [0.37, -455, 96, 372, -200, 12, 190],
-  [0.46, -318, 27, 279, -120, 14, 200],
-  [0.55, -150, 33, 214, 60, 14, 124],
-  [0.63, -78, 27, 196, -12, 11, 96],
-  [0.72, 8, 34, 268, 104, 25, 172],
-  [0.8, 74, 15, 276, 106, 22, 178],
-  [0.88, 112, 6, 263, 105, 27, 174],
+  [0.1, 40, 640, 860, 0, 0, 70],
+  [0.19, -470, 330, 560, -40, 0, 70],
+  [0.26, -455, 96, 372, -200, 12, 190],
+  // Down to the avenue between the hostels, and along it.
+  [0.33, -330, 30, 292, -150, 12, 205],
+  [0.39, ...past(-1, -165, 11), ...past(-3, -60, 5)],
+  [0.44, ...past(-4.6, -84, 5), ...past(-6, 0, 5.4)],
+  // Over the highway, and in through the main gate.
+  [0.49, ...past(-6.2, -44, 4.4), ...past(-7.4, 6, 5)],
+  [0.55, ...past(-8.2, -17, 3.6), ...past(-9, 30, 5.6)],
+  [0.59, ...past(-8.2, 6, 3.4), ...past(-14, 50, 7.4)],
+  [0.64, ...past(-7, 40, 5), ...past(-26, 88, 9)],
+  [0.69, ...past(-2, 84, 13), ...past(-34, 150, 7)],
+  // Around the administrative block to the gate in front of the dome.
+  [0.73, -8, 30, 178, 64, 14, 140],
+  [0.77, 22, 34, 268, 100, 22, 176],
+  [0.81, 118, 15, 332, 106, 19, 180],
+  [0.845, ...before(-4.6, 136, 5), 104, 18, 176],
+  [0.88, ...before(-2.6, 108, 3.7), 104, 21, 175],
+  [0.91, ...before(-6, 92, 3.8), 103, 27, 172],
   [1, 110, 4.6, 254, 103, 70, 171],
 ];
 const path = new CatmullRomCurve3(
@@ -149,6 +171,31 @@ const GROUND_PAINT = `
   col*=mix(1.,.72+.56*fine,smoothstep(500.,60.,distance(cameraPosition,vW)))*(.84+.32*n);
   diffuseColor.rgb=col;
   rough=.95;
+  /* The avenue behind the gate, drawn sharp because the camera flies low. */
+  vec2 a=g-vec2(${GATE.x.toFixed(1)},${GATE.z.toFixed(1)});
+  float on=dot(a,vec2(.9377,-.3476)),side=dot(a,vec2(.3476,.9377));
+  float near=smoothstep(130.,40.,distance(cameraPosition,vW));
+  if(near>0.&&abs(side)<20.&&on>-62.&&on<140.){
+    vec2 w=vec2(fwidth(side),fwidth(on))+.012;
+    #define BAND(v,c,h,e) (1.-smoothstep((h)-(e),(h)+(e),abs((v)-(c))))
+    float road=on<-3.?1.:step(abs(side),11.2);
+    float grit=vnoise(g*9.)*.6+vnoise(g*23.)*.4;
+    diffuseColor.rgb*=mix(1.,.78+.44*grit,near*smoothstep(60.,10.,distance(cameraPosition,vW)));
+    vec3 paint=vec3(.62,.58,.5)*(.75+.35*grit);
+    float bars=BAND(mod(side,1.1),.55,.27,w.x)*step(abs(side),14.3);
+    float cross=max(BAND(on,-12.,1.6,w.y),BAND(on,-33.,1.6,w.y));
+    diffuseColor.rgb=mix(diffuseColor.rgb,paint,bars*cross*near*.9);
+    float bump=max(BAND(on,-5.6,.28,w.y),BAND(on,-4.6,.28,w.y))*BAND(abs(side),8.2,3.9,w.x);
+    vec3 tone=mix(vec3(.55,.33,.02),vec3(.03),step(.5,fract(side*.8)));
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone,bump*near);
+    /* Kerbs in black and white. */
+    float kerb=BAND(abs(side),11.3,.16,w.x)*step(2.,on)*step(on,136.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.6,.57,.5),vec3(.035),step(.5,fract(on*.5))),kerb*near);
+    /* Joints between the paving stones of the footpaths. */
+    vec2 t=abs(fract(vec2(side,on)/1.2)-.5)*1.2;
+    float joint=max(BAND(t.x,.6,.02,w.x),BAND(t.y,.6,.02,w.y))*(1.-road);
+    diffuseColor.rgb*=1.-joint*near*.4*smoothstep(.12,.03,w.y);
+  }
   vec3 pool=texture2D(uLight,uv).rgb*inMap;
   glow+=pool*(.05+col*3.4)*uNight;
 }`;
@@ -255,6 +302,7 @@ function buildTraffic() {
   geometry.setAttribute("color", new BufferAttribute(colour, 3));
   const p = new Vector3();
   const t = new Vector3();
+  const places = cars.map(() => [0, 0, 0, 0]);
   function move(time, camera) {
     cars.forEach((car, i) => {
       const u = MathUtils.euclideanModulo(
@@ -265,6 +313,7 @@ function buildTraffic() {
       car.curve.getTangentAt(u, t).multiplyScalar(car.way);
       const x = p.x - t.z * 3;
       const z = p.z + t.x * 3;
+      Object.assign(places[i], [x, z, t.x, t.z]);
       const towards = (camera.x - x) * t.x + (camera.z - z) * t.z > 0;
       const c = towards ? [1, 0.86, 0.66] : [1, 0.09, 0.05];
       for (const k of [0, 1]) {
@@ -281,8 +330,9 @@ function buildTraffic() {
     });
     position.needsUpdate = true;
     geometry.attributes.color.needsUpdate = true;
+    return places;
   }
-  return { geometry, move };
+  return { geometry, move, count: cars.length };
 }
 
 const LIGHTS_VERT = `
@@ -462,13 +512,18 @@ export async function createCampus({
     /* ----- The campus ----- */
     const route = path.getPoints(220).filter((p) => p.y < 34);
     const clear = (x, z) =>
-      !route.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 150);
+      // Nothing may hide the dome on the way to its gate.
+      Math.hypot(x - 134, z - 318) > 46 &&
+      !route.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 110);
     const low = (x, z) =>
       route.some((p) => p.y < 60 && (p.x - x) ** 2 + (p.z - z) ** 2 < 8000);
     const isFree = freeSpace();
     await breathe();
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
+    const traffic = buildTraffic();
     const made = buildCampus({
+      small,
+      moving: traffic.count,
       uniforms,
       free: isFree,
       clear,
@@ -476,6 +531,7 @@ export async function createCampus({
       trees: small ? 900 : 2600,
     });
     scene.add(made.solids);
+    trash.push(...made.maps);
     await breathe();
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
 
@@ -550,7 +606,6 @@ export async function createCampus({
       "color",
       new BufferAttribute(new Float32Array(sparkColour), 3),
     );
-    const traffic = buildTraffic();
     for (const geometry of [lampGeometry, traffic.geometry]) {
       const lights = new Points(
         geometry,
@@ -561,7 +616,9 @@ export async function createCampus({
     }
 
     /* ----- The satellite, its beam, and the symbol over the dome ----- */
-    const satellite = buildSatellite();
+    const craft = buildSatellite(renderer);
+    const satellite = craft.group;
+    trash.push(...craft.trash);
     scene.add(satellite);
     const power = { value: 0 };
     const beam = new Mesh(
@@ -617,28 +674,28 @@ export async function createCampus({
 
     function pose(now) {
       const time = still.matches ? 8 : now / 1000;
-      const arrive = over(p, 0.12, 0.33);
-      const night = over(p, 0.5, 0.8);
-      const open = over(p, 0.875, 0.965);
+      const arrive = over(p, 0.09, 0.24);
+      const night = over(p, 0.59, 0.81);
+      const open = over(p, 0.9, 0.97);
       uniforms.uTime.value = time;
       uniforms.uScan.value =
         lerp(-700, 1500, Math.pow(arrive, 1.2)) -
-        (1 - over(p, 0.1, 0.14)) * 3500 +
-        over(p, 0.32, 0.38) * 6000;
+        (1 - over(p, 0.075, 0.105)) * 3500 +
+        over(p, 0.235, 0.28) * 6000;
       uniforms.uNight.value = night;
-      uniforms.uDay.value = over(p, 0.17, 0.32);
+      uniforms.uDay.value = over(p, 0.13, 0.235);
       uniforms.uOpen.value = open;
-      rain.uRain.value = 0.5 + over(p, -0.06, 0.13) * 0.5;
+      rain.uRain.value = 0.5 + over(p, -0.05, 0.1) * 0.5;
       points.visible = arrive < 1;
 
       const day = uniforms.uDay.value;
-      sun.intensity = lerp(4.4, 0, over(p, 0.48, 0.72)) * lerp(0.35, 1, day);
+      sun.intensity = lerp(4.4, 0, over(p, 0.58, 0.75)) * lerp(0.35, 1, day);
       ambient.intensity = lerp(0.75, 0.32, night);
       ambient.color.set("#b4c3ea").lerp(new Color("#3a5aa8"), night);
       ambient.groundColor.set("#7d5535").lerp(new Color("#2a2030"), night);
       scene.environmentIntensity = lerp(0.42, 0.05, night);
       scene.fog.color.copy(FOG_DAY).lerp(FOG_NIGHT, night).multiplyScalar(day);
-      scene.fog.density = lerp(0.0003, 0.00095, over(p, 0.25, 0.42));
+      scene.fog.density = lerp(0.0003, 0.00095, over(p, 0.18, 0.31));
       uniforms.uHaze.value.copy(scene.fog.color);
       floods.forEach(
         (flood) => (flood.intensity = flood.userData.full * night),
@@ -652,28 +709,33 @@ export async function createCampus({
         const eased = 1 - Math.pow(1 - t, 3);
         hinge.rotation.x = eased * 1.62;
       });
-      made.dome.finial.position.y = DOME_Y + 8.3 + over(p, 0.865, 0.93) * 9;
-      made.dome.finial.scale.setScalar(1 - over(p, 0.87, 0.9) * 0.999);
+      made.dome.finial.position.y = DOME_Y + 8.3 + over(p, 0.89, 0.945) * 9;
+      made.dome.finial.scale.setScalar(1 - over(p, 0.895, 0.92) * 0.999);
 
       // The satellite sends the points, then waits over the dome.
       const home = over(p, 0.35, 0.75);
       satellite.position.set(
-        lerp(210, DOME.x - 20, home),
-        lerp(700, 250, home),
+        lerp(176, DOME.x - 20, home),
+        lerp(690, 222, home),
         lerp(560, DOME.z - 95, home),
       );
-      satellite.scale.setScalar(lerp(34, 24, home));
-      satellite.rotation.set(0.3, time * 0.05 + 0.5, 0.24);
-      satellite.visible = p < 0.3 || p > 0.6;
+      satellite.scale.setScalar(lerp(37, 23, home));
+      satellite.rotation.set(
+        lerp(0.42, -0.1, home),
+        0.62 + Math.sin(time * 0.16) * 0.22,
+        lerp(0.26, 0.16, home),
+      );
+      craft.move(time, lerp(0.72, 3.2, home));
+      satellite.visible = p < 0.235 || p > 0.72;
       rain.uFrom.value.copy(satellite.position);
       spot.copy(satellite.position).sub(beam.position);
-      const reach = over(p, 0.915, 0.985);
+      const reach = over(p, 0.93, 0.988);
       beam.visible = reach > 0;
       beam.scale.set(2.3, Math.max(spot.length() * reach, 0.01), 2.3);
       beam.quaternion.setFromUnitVectors(camera.up, spot.normalize());
       power.value = reach * 1.15;
 
-      const shown = over(p, 0.93, 0.995);
+      const shown = over(p, 0.94, 0.996);
       symbol.group.visible = shown > 0;
       symbol.group.scale.setScalar(lerp(4, 21, shown));
       symbol.group.rotation.y = DOME.turn + Math.sin(time * 0.3) * 0.35;
@@ -685,21 +747,25 @@ export async function createCampus({
       path.getPoint(u, eye);
       gaze.getPoint(u, look);
       const narrow = wide < high;
-      camera.fov = (narrow ? 58 : 42) + over(p, 0.86, 1) * 8;
-      if (narrow) eye.y += over(p, 0.7, 1) * 2;
+      camera.fov = (narrow ? 58 : 42) + over(p, 0.89, 1) * 8;
+      if (narrow) eye.y += over(p, 0.9, 1) * 2;
       const drift = clamp(eye.distanceTo(look) * 0.05, 3, 16);
       right.subVectors(look, eye).cross(camera.up).normalize();
       eye.addScaledVector(right, pointer.sx * drift);
-      eye.y = Math.max(eye.y - pointer.sy * drift * 0.45, 3);
+      eye.y = Math.max(eye.y - pointer.sy * drift * 0.45, 2.6);
       camera.position.copy(eye);
       camera.lookAt(look);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      traffic.move(time, eye);
+      made.life.drive(traffic.move(time, eye));
+      made.life.walk(time, eye.y < 130);
+      // Each gate opens as the camera comes up to it.
+      made.gates.main.swing(over(p, 0.475, 0.555));
+      made.gates.dome.swing(over(p, 0.822, 0.876));
     }
 
     function placeLabels() {
-      const shown = over(p, 0.2, 0.27) * (1 - over(p, 0.33, 0.37));
+      const shown = over(p, 0.15, 0.195) * (1 - over(p, 0.235, 0.265));
       for (const { element, x, y, z } of places) {
         if (!element) continue;
         spot.set(x, y, z).project(camera);
@@ -792,7 +858,9 @@ export async function createCampus({
     await renderer.compileAsync(scene, camera);
     // Some work only happens when a thing is first drawn. Do it now, one
     // chapter at a time, while the still image is showing.
-    for (const chapter of [0.05, 0.24, 0.31, 0.46, 0.63, 0.81, 0.97]) {
+    for (const chapter of [
+      0.05, 0.17, 0.23, 0.33, 0.44, 0.55, 0.64, 0.73, 0.83, 0.97,
+    ]) {
       if (signal.aborted) return null;
       p = chapter;
       pose(performance.now());
