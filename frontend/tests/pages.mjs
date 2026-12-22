@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { checkShell } from "./shell.mjs";
 
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
@@ -85,6 +86,8 @@ try {
         slug + " overflows at " + width,
       ).toBe(true);
     }
+  await checkShell(page, root, ["about", "team", "events", "projects"]);
+
   await page.goto(root + "#/admin");
   await expect(page).toHaveURL(root + "#/");
   expect(api).toEqual([]);

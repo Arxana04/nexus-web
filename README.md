@@ -1,48 +1,99 @@
 <div align="center">
 
-<img src="assets/nexus-transparent.svg" width="310" alt="Nexus · Research, Space, Technology">
+<img src="assets/nexus-transparent.svg" width="260" alt="Nexus: Research, Space, Technology">
 
-# Nexus Space-Tech Club
+# NEXUS MUJ
 
-**Manipal University Jaipur**
+**The Satellite & Space-Tech Chapter of Manipal University Jaipur**
 
-Explore student projects, meet the team and find the next club event.
+Fly over our campus, track the space station from Jaipur, meet the team and find the next event.
+
+<a href="https://nexus-web-development.github.io/nexus-web/"><img src="https://img.shields.io/badge/%F0%9F%9B%B0%EF%B8%8F%20Visit%20the%20website%20%E2%86%92-36C5F0?style=for-the-badge" height="46" alt="Visit the website"></a>
+
+[nexus-web-development.github.io/nexus-web](https://nexus-web-development.github.io/nexus-web/)
 
 [![CI](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
-![React](https://img.shields.io/badge/React-101522?logo=react)
+![React 18](https://img.shields.io/badge/React_18-101522?logo=react)
+![three.js](https://img.shields.io/badge/three.js-101522?logo=threedotjs)
+![Vite 8](https://img.shields.io/badge/Vite_8-101522?logo=vite)
 ![FastAPI](https://img.shields.io/badge/FastAPI-101522?logo=fastapi)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-101522?logo=postgresql&logoColor=68caff)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-101522?logo=postgresql&logoColor=68caff)
+[![MIT license](https://img.shields.io/badge/License-MIT-101522)](LICENSE)
 
-[Quick start](#frontend-quick-start) · [UI/UX guide](docs/FRONTEND.md) · [Hosting](docs/HOSTING.md) · [Contribute](CONTRIBUTING.md) · [Contact us](#contact-us)
+[**Home**](https://nexus-web-development.github.io/nexus-web/) · [**Team**](https://nexus-web-development.github.io/nexus-web/#/team) · [**Projects**](https://nexus-web-development.github.io/nexus-web/#/projects) · [**Events**](https://nexus-web-development.github.io/nexus-web/#/events) · [**Contact**](https://nexus-web-development.github.io/nexus-web/#/contact)
+
+<a href="https://nexus-web-development.github.io/nexus-web/"><img src="assets/hero.gif" width="800" alt="The Nexus home page: a satellite above the NEXUS logo, which lights up under the pointer, with Earth on the horizon"></a>
 
 </div>
 
-## From the editor to the website
+## Fly over the campus
 
-Club editors can publish updates to Home, About Us, Team, Events, Projects and Contact without changing code. Each save checks the page revision to protect another editor’s changes.
+Scroll, and a satellite scans Manipal University Jaipur into view. The camera drops between the hostels, crosses the highway, enters as the main gate swings open, and ends at the dome after dark. It is all drawn live in the browser from open map data. There is no video.
 
-<img src="assets/editor.webp" width="800" alt="The page editor with an event open: name, start and end, venue, registration link, summary and poster">
+<div align="center">
+<img src="assets/campus.gif" width="800" alt="The campus flight: a scan of light becomes the campus at sunset, the main gate opens, and the dome opens at night">
+</div>
 
-## Project guide
+<table>
+<tr>
+<td width="50%"><img src="assets/globe.gif" alt="A globe showing where the International Space Station is"></td>
+<td width="50%"><img src="assets/team.gif" alt="Satellites above Earth, one for each club committee"></td>
+</tr>
+<tr>
+<td><b>Live from orbit.</b> Where the International Space Station is now, and how far it is from campus.</td>
+<td><b>Our committees.</b> Each one is a satellite. Pick one to see what it does and who runs it.</td>
+</tr>
+</table>
 
-[Project plan](docs/PLAN.md) · [UI/UX guide](docs/FRONTEND.md) · [Milestones](https://github.com/Nexus-Web-Development/nexus-web/milestones) · [Contributing](CONTRIBUTING.md) · [CI runs](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
+<div align="center">
+<img src="assets/pages.gif" width="640" alt="The Team, Projects and Contact pages">
+</div>
 
-| Directory | Responsibility |
+## What's inside
+
+| Page | Status | What it does |
+| --- | --- | --- |
+| Home | Ready | Campus flight, live space station globe, club news and events |
+| Team | Ready | Leadership, crew and the committee constellation |
+| Projects | Ready | What members build, and how to pitch an idea |
+| Contact | Ready | Every club channel, a message form and common questions |
+| About Us | [In progress](https://github.com/Nexus-Web-Development/nexus-web/issues/3) | The club's story |
+| Events | [In progress](https://github.com/Nexus-Web-Development/nexus-web/issues/5) | Upcoming and past events |
+| Editor | Ready | Club members update the site without touching code |
+
+Every page works on phones, by keyboard and with reduced motion. Where 3D is not available, a still image takes its place.
+
+## Update the site without code
+
+[Sign in to the editor](https://nexus-web-development.github.io/nexus-web/#/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. If two people edit the same page, the second is warned before anything is overwritten.
+
+<div align="center">
+<img src="assets/editor.webp" width="720" alt="The page editor with an event open: name, start and end, venue, registration link, summary and poster">
+</div>
+
+| Role | Can do |
 | --- | --- |
-| `frontend/src/pages` | About Us, Team, Events, Projects, Contact and the editor |
-| `frontend/src/pages/home` | The home landing page, its components, styles and images; the design benchmark |
-| `frontend/src/components` | Shared layout, navigation and page rendering |
-| `frontend/src/lib/content.js` | Public API client and offline starter copy |
-| `backend` | FastAPI routes, Alembic migrations and PostgreSQL tests |
-| `.github` | PR checks, dependency updates and contribution templates |
+| Owner | Everything, plus manage members and see the activity log |
+| Admin | Publish any page |
+| Editor | Publish the pages they are given |
+| Viewer | Preview only |
 
-## Design standard
+## How it works
 
-The [home page](https://nexus-web-development.github.io/nexus-web/) sets the standard for every public page: a black theme with cyan accents, Space Grotesk and JetBrains Mono, real NASA and club imagery, and calm motion that respects reduced-motion settings. Before building or restyling a page, read the [UI/UX guide](docs/FRONTEND.md). It lists the tokens, components, breakpoints, accessibility checks and performance budget to match, and the checks to run before a PR.
+```mermaid
+flowchart LR
+  V[Visitor] --> P[Website<br>GitHub Pages]
+  E[Club editor] -->|Google sign-in| P
+  P --> A[API<br>FastAPI on Render]
+  A --> D[(PostgreSQL<br>on Neon)]
+  G[Push to main] --> C[Tests] --> P
+```
 
-## Frontend quick start
+If the API is asleep or down, visitors still see the site with its built-in content. On the free plan, the API can take about a minute to wake up.
 
-Use Node.js 24 with npm. From the repository root run
+## Run it on your computer
+
+You need [Node.js 24](https://nodejs.org). This is enough to work on any public page:
 
 ```sh
 cd frontend
@@ -50,11 +101,13 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173). The public pages use starter copy if the API is unavailable. The editor requires the backend. The old `/missions` URL redirects to `/projects`.
+Open [localhost:5173](http://localhost:5173).
 
-## Run the API and database
+<details>
+<summary><b>Run the API and database too</b></summary>
+<br>
 
-Install uv and Docker with Compose. In a separate terminal at the repository root run
+Install [uv](https://docs.astral.sh/uv/) and Docker with Compose. In a second terminal, from the repository root:
 
 ```sh
 docker compose up -d --wait db
@@ -65,50 +118,65 @@ uv run alembic upgrade head
 uv run uvicorn main:app --reload
 ```
 
-Alternatively, point `DATABASE_URL` in `backend/.env` at a dedicated local PostgreSQL database before migrating. The Compose database listens on loopback port 5432 and keeps data in a named volume. Stop it with `docker compose down` from the root.
+Check [database health](http://127.0.0.1:8000/api/health) and the [interactive API docs](http://127.0.0.1:8000/docs). Vite forwards `/api` to port 8000. The database listens on loopback port 5432 and keeps its data in a named volume; stop it with `docker compose down`. To use another local PostgreSQL, set `DATABASE_URL` in `backend/.env` before migrating.
 
-Check [database health](http://127.0.0.1:8000/api/health) and [interactive API docs](http://127.0.0.1:8000/docs). Vite forwards `/api` to port 8000.
+</details>
 
-## Hosted administration
+<details>
+<summary><b>Use the editor locally</b></summary>
+<br>
 
-[Sign in with Google](https://nexus-web-development.github.io/nexus-web/#/admin) using an approved account. The super admin can assign roles and review activity under **Access & logs**. See [Google configuration](docs/HOSTING.md#google-sign-in-and-access).
+1. Run `openssl rand -hex 32`. In `backend/.env`, set `ADMIN_TOKEN` to the result and `ALLOW_LOCAL_TOKEN=1`, then restart the API. Use this only on your own computer, and keep the token out of Git, screenshots and Vite variables.
+2. Open [localhost:5173/admin](http://localhost:5173/admin), enter the token and pick a page.
+3. **Archive** hides an entry and keeps its details. **Delete** removes it. **Publish changes** makes your edits public.
 
-## Edit content locally
+Photos can be JPG, PNG or WebP up to 10 MB. Published photos are public, and the photo of an archived entry can still be opened by its direct address, so get permission first and delete any photo that must not be seen.
 
-1. Generate a token with `openssl rand -hex 32`. Set `ALLOW_LOCAL_TOKEN=1` only on your local machine and set `ADMIN_TOKEN` in `backend/.env` to that value and restart FastAPI. Missing or short tokens disable writes.
-2. Open [the editor](http://localhost:5173/admin), enter the token and select a page. Events, projects and team members each have their own form with fields such as dates, status, role, links and a JPG, PNG or WebP photo up to 10 MB. On other pages, write one text entry per line.
-3. Use the arrows to reorder entries. **Archive** hides an entry from the public page and keeps its details. **Delete** removes it. Choose **Publish changes**, then open the public page to verify it. The editor warns before discarding unpublished changes.
-4. If another editor published first, copy your changes, reload and reconcile them with the latest revision.
+</details>
 
-Published photos are public. Obtain permission before uploading member portraits. Photos are compressed to WebP and stored with the page in PostgreSQL. If a batch is too large, publish a few photos at a time. Public reads are open and writes require a bearer token. Keep it out of Git, screenshots and Vite variables. Use this setup for development. The photo of an archived entry stays reachable by its direct address, so delete the photo if it must not be public.
+<details>
+<summary><b>Build and check the published version</b></summary>
+<br>
 
-## Review frontend changes
-
-**Before merge**, open the PR's **Checks** tab, follow the CI run to its summary and download the **frontend-screenshots** artifact. It contains desktop and mobile captures of all six public pages for 14 days.
-
-**After merge**, the [GitHub Pages preview](https://nexus-web-development.github.io/nexus-web/) updates when both CI jobs pass on main and Pages is enabled. Share links such as [Events](https://nexus-web-development.github.io/nexus-web/#/events). The default preview uses starter content. [Connect a hosted API](docs/HOSTING.md) to enable the editor and live updates. PR screenshots always use sample data.
-
-For initial setup, a repository admin selects **Settings → Pages → Build and deployment → Source → GitHub Actions**. Once this workflow is on main, use **Actions → CI → Run workflow → main** for the first deployment if needed.
-
-To reproduce the preview locally, run the following from `frontend/` after `npm ci`.
+From `frontend/`, with Chrome installed:
 
 ```sh
 npm run build:pages
 python3 -m http.server 4173 --bind 127.0.0.1 -d dist/pages
 ```
 
-Open [the local static preview](http://127.0.0.1:4173/nexus-web/). With Chrome installed, run `node tests/pages.mjs` in another frontend terminal to check routes and generate screenshots.
+Open [the local copy](http://127.0.0.1:4173/nexus-web/). In another terminal, `node tests/pages.mjs` checks every page and saves screenshots.
 
-## License
+</details>
 
-The code is released under the [MIT License](LICENSE). The Nexus name and logo, photographs of club members and events, and third-party images (for example NASA imagery, which is public domain) are not covered by it and keep their own terms.
+## Contribute
 
-## Contributors
+1. Pick an [open issue](https://github.com/Nexus-Web-Development/nexus-web/issues) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Building a page? Follow the [UI/UX guide](docs/FRONTEND.md). Home sets the standard.
+3. Keep your work in your page's own folder. The header and footer are shared by every page and [locked](docs/FRONTEND.md#building-another-page).
+4. Open a pull request. Its checks attach phone and desktop screenshots of every page.
 
-<a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web" alt="GitHub contributors to Nexus"></a>
+| Folder | What is there |
+| --- | --- |
+| [`frontend/src/pages`](frontend/src/pages) | One folder for each page, and the editor |
+| [`frontend/src/components`](frontend/src/components) | The shared layout and page parts |
+| [`backend`](backend) | The API, database migrations and tests |
+| [`docs`](docs) | [UI/UX guide](docs/FRONTEND.md), [hosting](docs/HOSTING.md), [release](docs/RELEASE.md) and [plan](docs/PLAN.md) |
 
-## Contact us
+Found a security problem? Please [report it privately](SECURITY.md).
 
-[![Instagram](https://img.shields.io/badge/Instagram-nexus__muj-101522?logo=instagram&logoColor=white&labelColor=AE306E)](https://www.instagram.com/nexus_muj/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Nexus%20MUJ-101522?labelColor=0A66C2)](https://www.linkedin.com/company/nexus-manipal-jaipur/home/)
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20club-101522?logo=discord&logoColor=white&labelColor=5865F2)](https://discord.gg/wuuAewDnq8)
+## The people behind it
+
+<a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web" alt="Contributors to Nexus"></a>
+
+## Say hello
+
+[![Instagram](https://img.shields.io/badge/Instagram-nexus__muj-101522?style=for-the-badge&logo=instagram&logoColor=white&labelColor=AE306E)](https://www.instagram.com/nexus_muj/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Nexus%20MUJ-101522?style=for-the-badge&labelColor=0A66C2)](https://www.linkedin.com/company/nexus-manipal-jaipur/home/)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20club-101522?style=for-the-badge&logo=discord&logoColor=white&labelColor=5865F2)](https://discord.gg/wuuAewDnq8)
+
+## License and credits
+
+The code is under the [MIT License](LICENSE). The Nexus name and logo, photos of members and events, and third-party images keep their own terms.
+
+Campus map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Space imagery from NASA, ESA and partners; no endorsement implied. Space station position from [Where the ISS at?](https://wheretheiss.at)

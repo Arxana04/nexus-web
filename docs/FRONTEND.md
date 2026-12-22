@@ -38,7 +38,7 @@ Tokens are CSS custom properties on `.nx-home` in [`home.css`](../frontend/src/p
 | `--line` / `--line2`            | white at 9% / 20%               | Dividers, borders, hover borders                          |
 | `--text`                        | `#f4f4f6`                       | Headings and body                                         |
 | `--dim`                         | `#a3a3ad`                       | Secondary text, ledes                                     |
-| `--faint`                       | `#6e6e78`                       | Captions and credits only, never body copy                |
+| `--faint`                       | `#7d7d88`                       | Captions and credits only, never body copy                |
 | `--cyan`                        | `#3cc8ff`                       | Accent: the heading dot, links, focus ring, active states |
 | `--blue`, `--violet`            | `#2f6bff`, `#8a6bff`            | Gradients and glows only                                  |
 | `--paper`, `--ink`, `--ink-dim` | `#ecebe5`, `#121317`, `#56585f` | Light "editorial" panels such as the Dispatch             |
@@ -114,7 +114,12 @@ Home's `Ticker` shows the updates that editors write as plain text. It picks art
 
 ### Building another page
 
-About Us and Events currently have only the header and footer. Build them in `AboutPage.jsx` and `EventsPage.jsx`.
+About Us and Events currently have only the header and footer. Build them in `AboutPage.jsx` and `EventsPage.jsx`, and keep all their files in `pages/about/` and `pages/events/`.
+
+**The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
+
+- `tests/shell.mjs` compares the header and footer of every page, on phone and desktop, and fails if their text, links or look differ
+- The **Header and footer** workflow fails a PR that edits `SiteLayout.jsx`, `HomeHeader.jsx`, `HomeFooter.jsx`, `NexusSymbol.jsx`, `Wordmark.jsx` or `home.css`. For an intended change, the frontend lead adds the `header-footer` label
 
 Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
 
