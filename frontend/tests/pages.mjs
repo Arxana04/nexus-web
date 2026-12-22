@@ -88,6 +88,27 @@ try {
     }
   await checkShell(page, root, ["about", "team", "events", "projects"]);
 
+  // Without a graphics card, Home keeps its still images and never freezes.
+  const slow = await chromium.launch({
+    channel: process.env.CI ? undefined : "chrome",
+    args: [
+      "--disable-gpu",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+    ],
+  });
+  try {
+    const plain = await slow.newPage({
+      viewport: { width: 1440, height: 900 },
+    });
+    await plain.goto(root);
+    await expect(plain.locator(".nx-earth-fallback")).toBeVisible();
+    await plain.goto(root + "#/about");
+    await expect(plain.locator("h1")).toBeVisible();
+  } finally {
+    await slow.close();
+  }
+
   await page.goto(root + "#/admin");
   await expect(page).toHaveURL(root + "#/");
   expect(api).toEqual([]);

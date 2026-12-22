@@ -167,7 +167,7 @@ Found a security problem? Please [report it privately](SECURITY.md).
 
 ## The people behind it
 
-<a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web" alt="Contributors to Nexus"></a>
+<a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web&max=100" alt="Contributors to Nexus"></a>
 
 ## Say hello
 

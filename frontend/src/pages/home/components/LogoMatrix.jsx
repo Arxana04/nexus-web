@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { canDraw3d } from "../../../lib/graphics.js";
 import wordmarkUrl from "../assets/nexus-wordmark.webp";
 
 /*
@@ -161,6 +162,10 @@ export default function LogoMatrix({
     const slot = slotRef.current;
     if (!canvas || !host || !slot) return;
 
+    if (!canDraw3d()) {
+      statusRef.current?.("failed");
+      return;
+    }
     const gl = canvas.getContext("webgl", {
       alpha: true,
       premultipliedAlpha: true,

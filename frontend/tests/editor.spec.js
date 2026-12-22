@@ -19,8 +19,10 @@ async function openEditor(page, section) {
 
 async function publish(page, section) {
   await page.getByRole("button", { name: "Publish changes" }).click();
+  // The first Team publish also uploads every built-in portrait.
   await expect(page.getByRole("status")).toHaveText(
     "Published to " + section + ".",
+    { timeout: 20_000 },
   );
 }
 

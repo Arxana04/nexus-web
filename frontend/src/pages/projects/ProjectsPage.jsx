@@ -106,8 +106,8 @@ function Index({ projects }) {
 
   function follow(event) {
     const box = host.current.getBoundingClientRect();
-    preview.current.style.setProperty("--px", event.clientX - box.left + "px");
-    preview.current.style.setProperty("--py", event.clientY - box.top + "px");
+    preview.current?.style.setProperty("--px", event.clientX - box.left + "px");
+    preview.current?.style.setProperty("--py", event.clientY - box.top + "px");
   }
 
   return (

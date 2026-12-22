@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canDraw3d } from "../../../lib/graphics.js";
 import JumpLink from "../../../components/JumpLink.jsx";
 import still from "../assets/campus-still.webp";
 
@@ -90,7 +91,7 @@ export default function Campus({ next }) {
       setStatus("still");
     };
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm || navigator.connection?.saveData) {
+    if (calm || navigator.connection?.saveData || !canDraw3d()) {
       setStatus("still");
       return undefined;
     }
