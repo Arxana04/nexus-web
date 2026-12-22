@@ -45,7 +45,6 @@ const roster = [
     ["Preksha Jain", finance, 10041272],
     ["Aditya Sarkar", finance, 20139545],
     ["Sarvagya Singh", "Operations & Logistics", 4307869],
-    ["Devpriy", "Operations & Logistics", 20527073],
     ["Dhruv", "Operations & Logistics", 16449213],
     ["Ridhima Gupta", "Social Media", 32358666],
     ["Anwesha", "Graphic Design", 8101969],
