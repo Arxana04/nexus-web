@@ -1,3 +1,4 @@
+import "@fontsource/chakra-petch/latin-600.css";
 import "./team.css";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
@@ -107,7 +108,7 @@ export default function TeamPage() {
       <PageHero
         page="team"
         label="Crew manifest"
-        title={content.title}
+        title={content.title === "Team" ? "Meet the Team" : content.title}
         description={content.description}
         readout={[
           "On board",
@@ -216,8 +217,8 @@ export default function TeamPage() {
 
       {people.some(({ placeholder }) => placeholder) && (
         <p className="nx-wrap nx-stand-in">
-          Some portraits on this page are stock photos from Pexels, shown until
-          members add their own.
+          Stock portraits from Pexels and Random User are shown until members
+          add their own.
         </p>
       )}
     </>
