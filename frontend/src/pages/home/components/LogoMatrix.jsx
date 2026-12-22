@@ -6,7 +6,7 @@ import wordmarkUrl from "../assets/nexus-wordmark.webp";
  *
  * Every cell of a grid samples the logo and draws a monospace glyph whose
  * density follows the logo's coverage, tinted with the logo's own colours.
- * On load the cells decode from noise into the mark. Near the pointer a lens
+ * It fades in over the solid wordmark. Near the pointer a lens
  * magnifies the grid, splits it into RGB and reveals the crisp logo beneath.
  */
 
@@ -27,7 +27,6 @@ uniform float uCell;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uHover;
-uniform float uIntro;
 uniform float uRadius;
 uniform float uMotion;
 
@@ -62,34 +61,29 @@ void main(){
   float h=hash(cid);
 
   vec2 mid=uRect.xy+uRect.zw*.5;
-  float r=length((center-mid)/uRect.zw*vec2(1.6,.35));
-  float t0=r*.62+h*.3;
-  float settle=clamp((uIntro-t0)/.16,0.,1.);
 
   float gi=floor(clamp(cover*1.15,0.,.999)*RAMP);
   float tick=floor(uTime*7.+h*31.);
   float flick=hash(cid+tick)*uMotion;
   if(cover>.04&&flick>.986-lens*.3)gi=RAMP+floor(hash(cid+tick*1.73)*(GLYPHS-RAMP));
-  if(settle<1.&&cover>.03)gi=RAMP+floor(hash(cid+floor(uTime*26.))*(GLYPHS-RAMP));
 
-  float split=.07+lens*.22+(1.-settle)*.35;
+  float split=.07+lens*.22;
   vec3 g=vec3(glyph(gi,cuv+vec2(split,0.)),glyph(gi,cuv),glyph(gi,cuv-vec2(split,0.)));
 
   vec3 tint=L.a>.01?L.rgb:vec3(.6,.8,1.);
-  tint=mix(tint,vec3(.2,.8,1.),(1.-settle)*.85);
-  vec3 col=min(g*1.7,1.)*tint*(.45+.75*cover)*step(.001,settle);
+  vec3 col=min(g*1.7,1.)*tint*(.45+.75*cover);
 
   float dotm=1.-smoothstep(.05,.13,length(cuv-.5));
   float wave=.5+.5*sin(cid.x*.13+cid.y*.09-uTime*.7);
   vec2 rv=(frag-mid)/(uRect.zw*vec2(.6,2.2));
   float vig=1.-smoothstep(.5,1.,length(rv));
-  float amb=dotm*(.05+.09*wave+lens*.35)*(1.-step(.04,cover))*min(uIntro*2.,1.)*vig;
+  float amb=dotm*(.05+.09*wave+lens*.35)*(1.-step(.04,cover))*vig;
   col+=vec3(.55,.75,1.)*amb;
 
   vec4 crisp=logoAt(frag-(frag-uMouse)*lens*.32);
-  float reveal=smoothstep(.15,.9,lens)*.92*settle;
+  float reveal=smoothstep(.15,.9,lens)*.92;
   // A solid base under the glyphs keeps the letterforms sharp.
-  col=max(col,crisp.rgb*crisp.a*.5*settle);
+  col=max(col,crisp.rgb*crisp.a*.5);
   col=mix(col,crisp.rgb*crisp.a,reveal*step(.01,crisp.a));
 
   float a=clamp(max(col.r,max(col.g,col.b)),0.,1.);
@@ -214,7 +208,6 @@ export default function LogoMatrix({
       "uTime",
       "uMouse",
       "uHover",
-      "uIntro",
       "uRadius",
       "uMotion",
     ])
@@ -230,7 +223,6 @@ export default function LogoMatrix({
       target: [-9999, -9999],
       hover: 0,
       hoverTarget: 0,
-      introStart: 0,
       visible: true,
       raf: 0,
       textures: [],
@@ -266,9 +258,6 @@ export default function LogoMatrix({
 
     function draw(now) {
       const motion = reduced.matches ? 0 : 1;
-      const intro = motion
-        ? Math.min(1.25, (now - state.introStart) / 2200)
-        : 1.25;
       state.mouse[0] += (state.target[0] - state.mouse[0]) * 0.16;
       state.mouse[1] += (state.target[1] - state.mouse[1]) * 0.16;
       state.hover += (state.hoverTarget - state.hover) * 0.08;
@@ -280,7 +269,6 @@ export default function LogoMatrix({
       gl.uniform1f(u.uTime, motion ? now / 1000 : 0);
       gl.uniform2fv(u.uMouse, state.mouse);
       gl.uniform1f(u.uHover, state.hover);
-      gl.uniform1f(u.uIntro, intro);
       gl.uniform1f(u.uRadius, state.rect[2] * 0.16);
       gl.uniform1f(u.uMotion, motion);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -343,7 +331,6 @@ export default function LogoMatrix({
         state.textures.push(texture(gl, makeAtlas(), true));
         gl.uniform1i(u.uLogo, 0);
         gl.uniform1i(u.uAtlas, 1);
-        state.introStart = performance.now() + 250;
         layout();
         ro.observe(host);
         ro.observe(slot);

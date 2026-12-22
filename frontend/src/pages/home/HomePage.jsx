@@ -23,75 +23,6 @@ import { MUJ, clubFile, contrasts, dispatch, links, tracks } from "./data.js";
 
 const pad = (i) => String(i + 1).padStart(2, "0");
 
-function Boot() {
-  const [phase, setPhase] = useState(() => {
-    try {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        return "done";
-      return sessionStorage.getItem("nx-boot") ? "done" : "run";
-    } catch {
-      return "done";
-    }
-  });
-  const countRef = useRef(null);
-
-  useEffect(() => {
-    if (phase !== "run") return;
-    try {
-      sessionStorage.setItem("nx-boot", "1");
-    } catch {
-      /* storage unavailable */
-    }
-    const start = performance.now();
-    let raf;
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / 1100);
-      if (countRef.current)
-        countRef.current.textContent = String(Math.round(p * 100)).padStart(
-          3,
-          "0",
-        );
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setPhase("leave");
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== "leave") return;
-    const t = setTimeout(() => setPhase("done"), 700);
-    return () => clearTimeout(t);
-  }, [phase]);
-
-  if (phase === "done") return null;
-  return (
-    <div
-      className={"nx-boot" + (phase === "leave" ? " is-leaving" : "")}
-      aria-hidden="true"
-      onClick={() => setPhase("leave")}
-    >
-      <div className="nx-boot-row nx-mono">
-        <span>Nexus // ground segment</span>
-        <span>Establishing uplink</span>
-      </div>
-      <div className="nx-boot-count">
-        <span ref={countRef}>000</span>
-        <small>%</small>
-      </div>
-      <div className="nx-boot-bar">
-        <i />
-      </div>
-      <div className="nx-boot-row nx-mono">
-        <span>
-          {MUJ.lat}° N · {MUJ.lon}° E
-        </span>
-        <span>Research · Space · Technology</span>
-      </div>
-    </div>
-  );
-}
-
 /* Callouts on the satellite render, in the image's own pixels (1536 × 1024). */
 /* Callouts on the satellite render, in the image's own pixels (1536 × 1024).
    at: the anchor on the part; elbow: where the line turns; end: the leader's
@@ -727,7 +658,6 @@ export default function HomePage() {
 
   return (
     <div className="nx-home" ref={rootRef}>
-      <Boot />
       <HomeHeader />
       <main id="nx-main" tabIndex={-1}>
         <Hero description={content.description} />
