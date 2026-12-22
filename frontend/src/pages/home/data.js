@@ -4,16 +4,6 @@ import cosmicCliffs from "./assets/orbit/cosmic-cliffs.webp";
 import dsnMadridNight from "./assets/orbit/dsn-madrid-night.webp";
 import marcoCubesats from "./assets/orbit/marco-cubesats.webp";
 import solarArray from "./assets/orbit/solar-array.webp";
-import arabianSea from "./assets/eo/arabian-sea.webp";
-import auroraLimb from "./assets/eo/aurora-limb.webp";
-import bahamas from "./assets/eo/bahamas.webp";
-import delhiNight from "./assets/eo/delhi-night.webp";
-import himalayas from "./assets/eo/himalayas.webp";
-import indiaNight from "./assets/eo/india-night.webp";
-import namib from "./assets/eo/namib.webp";
-import nile from "./assets/eo/nile.webp";
-import palkStrait from "./assets/eo/palk-strait.webp";
-import redSea from "./assets/eo/red-sea.webp";
 import amongUs from "./assets/events/among-us.webp";
 import designAThon from "./assets/events/design-a-thon.webp";
 import sherlock from "./assets/events/sherlock.webp";
@@ -41,76 +31,6 @@ export const pages = [
   { to: "/events", label: "Events" },
   { to: "/projects", label: "Projects" },
   { to: "/contact", label: "Contact Us" },
-];
-
-/**
- * Earth photographed by astronauts on the International Space Station
- * (NASA Crew Earth Observations, public domain; NASA does not endorse Nexus).
- * `marks` are the constellation points drawn over the card in focus, as
- * fractions of the card's width and height.
- */
-const shapes = [
-  [
-    [0.18, 0.72],
-    [0.38, 0.12],
-    [0.62, 0.42],
-    [0.86, 0.2],
-    [0.74, 0.8],
-  ],
-  [
-    [0.12, 0.3],
-    [0.34, 0.78],
-    [0.58, 0.26],
-    [0.8, 0.64],
-    [0.9, 0.16],
-  ],
-  [
-    [0.22, 0.18],
-    [0.16, 0.66],
-    [0.5, 0.86],
-    [0.66, 0.36],
-    [0.88, 0.58],
-  ],
-];
-
-const frame = (src, location, title, expedition, shape) => ({
-  src,
-  location,
-  title,
-  meta: `ISS · Exp ${expedition}`,
-  credit: `NASA · ISS Expedition ${expedition}`,
-  marks: shapes[shape],
-});
-
-export const orbitFrames = [
-  frame(himalayas, "Himalayas", "The Himalayas meet the Indian plains", 74, 0),
-  frame(delhiNight, "Delhi, India", "Delhi after dark, seen from orbit", 72, 1),
-  frame(
-    arabianSea,
-    "Arabian Sea",
-    "Fishing boats light India's west coast",
-    74,
-    2,
-  ),
-  frame(
-    palkStrait,
-    "India · Sri Lanka",
-    "Limestone shoals between India and Sri Lanka",
-    71,
-    0,
-  ),
-  frame(
-    indiaNight,
-    "Indian subcontinent",
-    "India's cities on a night pass",
-    74,
-    1,
-  ),
-  frame(nile, "Egypt", "The Nile runs into the Mediterranean", 71, 2),
-  frame(bahamas, "The Bahamas", "Clear water around the Bahamas", 71, 0),
-  frame(namib, "Namib Desert", "Dunes on Namibia's Atlantic coast", 73, 1),
-  frame(redSea, "Red Sea", "The Gulf of Suez feeds the Red Sea", 71, 2),
-  frame(auroraLimb, "Earth's limb", "An aurora curls over the horizon", 58, 0),
 ];
 
 /** Areas the club explores. Copy for the club to confirm or refine. */

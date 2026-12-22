@@ -14,20 +14,12 @@ import HomeHeader from "./components/HomeHeader.jsx";
 import satellite from "./assets/satellite.webp";
 import EarthHorizon from "./components/EarthHorizon.jsx";
 import LogoMatrix from "./components/LogoMatrix.jsx";
-import OrbitRing from "./components/OrbitRing.jsx";
+import Campus from "./components/Campus.jsx";
 import Starfield from "./components/Starfield.jsx";
 import Ticker from "./components/Ticker.jsx";
 import Wordmark from "./components/Wordmark.jsx";
 import { IstClock, Scramble, useReveal } from "./components/fx.jsx";
-import {
-  MUJ,
-  clubFile,
-  contrasts,
-  dispatch,
-  links,
-  orbitFrames,
-  tracks,
-} from "./data.js";
+import { MUJ, clubFile, contrasts, dispatch, links, tracks } from "./data.js";
 
 const pad = (i) => String(i + 1).padStart(2, "0");
 
@@ -334,7 +326,7 @@ function Hero({ description }) {
           </Link>
         </div>
       </div>
-      <JumpLink className="nx-scrollcue nx-mono" to="nx-orbit">
+      <JumpLink className="nx-scrollcue nx-mono" to="nx-campus">
         Scroll to orbit <span aria-hidden="true">↓</span>
       </JumpLink>
     </section>
@@ -404,35 +396,6 @@ function Manifesto() {
             Read our story <span aria-hidden="true">→</span>
           </Link>
         </aside>
-      </div>
-    </section>
-  );
-}
-
-function Orbit() {
-  return (
-    <section
-      className="nx-section nx-orbit"
-      id="nx-orbit"
-      aria-labelledby="nx-orbit-title"
-    >
-      <div className="nx-wrap nx-head nx-head-split">
-        <div>
-          <div className="nx-kicker nx-mono" data-reveal>
-            <span>01</span> Taken from orbit
-          </div>
-          <h2 id="nx-orbit-title" data-reveal>
-            The view from 400&nbsp;km<span className="nx-dot">.</span>
-          </h2>
-        </div>
-        <p className="nx-lede" data-reveal>
-          Earth as astronauts on the International Space Station photograph it,
-          India first. This is what a satellite sees. Drag the ring or use the
-          arrows to turn it.
-        </p>
-      </div>
-      <div data-reveal className="nx-orbit-ring">
-        <OrbitRing frames={orbitFrames} />
       </div>
     </section>
   );
@@ -769,7 +732,7 @@ export default function HomePage() {
       <main id="nx-main" tabIndex={-1}>
         <Hero description={content.description} />
         <Ticker items={content.items} />
-        <Orbit />
+        <Campus next="nx-brief" />
         <Manifesto />
         <Tracks />
         <Contrast />
