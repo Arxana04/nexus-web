@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { LAND_BITS, LAND_H, LAND_W } from "../lib/landmask.js";
 import { MUJ } from "../data.js";
+import cloudLarge from "../assets/earth/globe-cloud-3k.webp";
+import cloudSmall from "../assets/earth/globe-cloud-1k.webp";
+import dayLarge from "../assets/earth/globe-day-4k.webp";
+import daySmall from "../assets/earth/globe-day-2k.webp";
+import nightLarge from "../assets/earth/globe-night-4k.webp";
+import nightSmall from "../assets/earth/globe-night-2k.webp";
+import still from "../assets/earth/globe-still.webp";
 
 const API = "https://api.wheretheiss.at/v1/satellites/25544";
 const EARTH_KM = 6371;
@@ -11,15 +18,6 @@ const isLandCell = (x, y) => {
   const i = y * LAND_W + x;
   return (landBits[i >> 3] >> (i & 7)) & 1;
 };
-const landPoints = [];
-for (let y = 0; y < LAND_H; y++)
-  for (let x = 0; x < LAND_W; x++)
-    if (isLandCell(x, y))
-      landPoints.push([
-        90 - (y + 0.5) * (180 / LAND_H),
-        -180 + (x + 0.5) * (360 / LAND_W),
-      ]);
-
 function overLand(lat, lon) {
   const x = Math.min(
     LAND_W - 1,
@@ -47,23 +45,14 @@ function slantRange(a, b) {
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }
 
-/** Great-circle interpolation between two lat/lon points. */
-function slerp(a, b, t) {
-  const p = ecef(a[0], a[1]);
-  const q = ecef(b[0], b[1]);
-  const dot = (p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) / (EARTH_KM * EARTH_KM);
-  const w = Math.acos(Math.min(1, Math.max(-1, dot)));
-  if (w < 1e-6) return a;
-  const s = Math.sin(w);
-  const k1 = Math.sin((1 - t) * w) / s;
-  const k2 = Math.sin(t * w) / s;
-  const v = [
-    p[0] * k1 + q[0] * k2,
-    p[1] * k1 + q[1] * k2,
-    p[2] * k1 + q[2] * k2,
-  ];
-  const r = Math.hypot(...v);
-  return [Math.asin(v[2] / r) / D2R, Math.atan2(v[1], v[0]) / D2R];
+/** How high the station stands above the campus horizon, in degrees. */
+function elevation(iss, range) {
+  const r = EARTH_KM + iss.alt;
+  return (
+    Math.asin(
+      (r * r - EARTH_KM * EARTH_KM - range * range) / (2 * EARTH_KM * range),
+    ) / D2R
+  );
 }
 
 const fmt = (n, d = 2) =>
@@ -74,10 +63,15 @@ const fmt = (n, d = 2) =>
 
 export default function GroundStation() {
   const wrapRef = useRef(null);
-  const canvasRef = useRef(null);
-  const data = useRef({ iss: null, track: [] });
+  const hostRef = useRef(null);
+  const issRef = useRef(null);
+  const mujRef = useRef(null);
+  const globe = useRef(null);
+  const data = useRef({ iss: null, track: null });
   const [iss, setIss] = useState(null);
   const [status, setStatus] = useState("acquiring");
+  const [scene, setScene] = useState("waiting");
+  const [focus, setFocus] = useState("station");
 
   // Telemetry polling, only while the section is on screen.
   useEffect(() => {
@@ -103,10 +97,11 @@ export default function GroundStation() {
             { signal: ctrl.signal },
           );
           if (r.ok) {
-            data.current.track = (await r.json()).map((p) => [
-              p.latitude,
-              p.longitude,
-            ]);
+            data.current.track = {
+              start: stamps[0],
+              end: stamps.at(-1),
+              points: (await r.json()).map((p) => [p.latitude, p.longitude]),
+            };
             trackAt = now;
           }
         }
@@ -124,6 +119,7 @@ export default function GroundStation() {
           ts: j.timestamp,
         };
         data.current.iss = next;
+        globe.current?.update(data.current);
         if (alive) {
           setIss(next);
           setStatus("live");
@@ -152,247 +148,58 @@ export default function GroundStation() {
     };
   }, []);
 
-  // Globe rendering.
+  // The globe loads only when the section is near.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let size = 0;
-    let dpr = 1;
-    let raf = 0;
-    let visible = false;
-    const view = { lon: MUJ.lon - 30, lat: 18 };
-    let drag = null;
-    let manualUntil = 0;
-
-    function resize() {
-      const b = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      size = b.width;
-      canvas.width = Math.round(b.width * dpr);
-      canvas.height = Math.round(b.width * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(performance.now());
-    }
-
-    function project(lat, lon, R, cx, cy) {
-      const phi = lat * D2R;
-      const lam = (lon - view.lon) * D2R;
-      const phi0 = view.lat * D2R;
-      const cosc =
-        Math.sin(phi0) * Math.sin(phi) +
-        Math.cos(phi0) * Math.cos(phi) * Math.cos(lam);
-      const x = R * Math.cos(phi) * Math.sin(lam);
-      const y =
-        R *
-        (Math.cos(phi0) * Math.sin(phi) -
-          Math.sin(phi0) * Math.cos(phi) * Math.cos(lam));
-      return [cx + x, cy - y, cosc];
-    }
-
-    function draw(now) {
-      const { iss: s, track } = data.current;
-      if (!drag && now > manualUntil && s && !reduced.matches) {
-        const tl = s.lon - 25;
-        let d = ((tl - view.lon + 540) % 360) - 180;
-        view.lon += d * 0.02;
-        view.lat +=
-          (Math.max(-35, Math.min(35, s.lat * 0.6 + 8)) - view.lat) * 0.02;
-      } else if (!drag && now > manualUntil && !reduced.matches) {
-        view.lon += 0.04;
-      }
-      const c = size / 2;
-      const R = size * 0.42;
-      ctx.clearRect(0, 0, size, size);
-
-      const glow = ctx.createRadialGradient(c, c, R * 0.85, c, c, R * 1.22);
-      glow.addColorStop(0, "rgba(60,160,255,0.0)");
-      glow.addColorStop(0.35, "rgba(60,170,255,0.22)");
-      glow.addColorStop(1, "rgba(60,170,255,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, size, size);
-
-      const body = ctx.createRadialGradient(
-        c - R * 0.35,
-        c - R * 0.4,
-        R * 0.1,
-        c,
-        c,
-        R,
-      );
-      body.addColorStop(0, "#16264a");
-      body.addColorStop(1, "#070c1a");
-      ctx.fillStyle = body;
-      ctx.beginPath();
-      ctx.arc(c, c, R, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(120,190,255,0.35)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Graticule
-      ctx.strokeStyle = "rgba(120,170,255,0.10)";
-      ctx.lineWidth = 0.75;
-      for (let lat = -60; lat <= 60; lat += 30) {
-        ctx.beginPath();
-        let pen = false;
-        for (let lon = -180; lon <= 180; lon += 4) {
-          const [x, y, v] = project(lat, lon, R, c, c);
-          if (v > 0) {
-            pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-            pen = true;
-          } else pen = false;
-        }
-        ctx.stroke();
-      }
-      for (let lon = -180; lon < 180; lon += 30) {
-        ctx.beginPath();
-        let pen = false;
-        for (let lat = -90; lat <= 90; lat += 4) {
-          const [x, y, v] = project(lat, lon, R, c, c);
-          if (v > 0) {
-            pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-            pen = true;
-          } else pen = false;
-        }
-        ctx.stroke();
-      }
-
-      // Land
-      const dot = Math.max(0.9, size / 420);
-      for (const [lat, lon] of landPoints) {
-        const [x, y, v] = project(lat, lon, R, c, c);
-        if (v <= 0.02) continue;
-        ctx.fillStyle = `rgba(170, 215, 255, ${0.18 + v * 0.62})`;
-        ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot);
-      }
-
-      // Ground track
-      if (track.length > 1) {
-        ctx.setLineDash([3, 4]);
-        ctx.lineWidth = 1.2;
-        for (let i = 1; i < track.length; i++) {
-          const past = i <= 4;
-          ctx.strokeStyle = past
-            ? "rgba(120,200,255,0.35)"
-            : "rgba(120,220,255,0.8)";
-          ctx.beginPath();
-          let pen = false;
-          for (let t = 0; t <= 1.0001; t += 0.05) {
-            const [la, lo] = slerp(track[i - 1], track[i], t);
-            const [x, y, v] = project(la, lo, R, c, c);
-            if (v > 0) {
-              pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-              pen = true;
-            } else pen = false;
-          }
-          ctx.stroke();
-        }
-        ctx.setLineDash([]);
-      }
-
-      const pulse = reduced.matches ? 0.5 : (now / 1600) % 1;
-      const [mx, my, mv] = project(MUJ.lat, MUJ.lon, R, c, c);
-      let ix, iy, iv;
-      if (s)
-        [ix, iy, iv] = project(s.lat, s.lon, R * (1 + s.alt / EARTH_KM), c, c);
-
-      // Link line
-      if (s && mv > 0 && iv > -0.2) {
-        const grad = ctx.createLinearGradient(mx, my, ix, iy);
-        grad.addColorStop(0, "rgba(60,200,255,0.9)");
-        grad.addColorStop(1, "rgba(255,255,255,0.15)");
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(mx, my);
-        ctx.lineTo(ix, iy);
-        ctx.stroke();
-      }
-
-      ctx.font = `500 ${Math.max(10, size / 52)}px "JetBrains Mono Variable", monospace`;
-      if (mv > 0) {
-        ctx.strokeStyle = `rgba(60,200,255,${1 - pulse})`;
-        ctx.beginPath();
-        ctx.arc(mx, my, 4 + pulse * 16, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = "#3cc8ff";
-        ctx.beginPath();
-        ctx.arc(mx, my, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(210,235,255,0.9)";
-        ctx.fillText(MUJ.label.toUpperCase(), mx + 10, my + 4);
-      }
-      if (s && iv > -0.25) {
-        ctx.fillStyle = "#fff";
-        ctx.save();
-        ctx.translate(ix, iy);
-        ctx.fillRect(-2.5, -2.5, 5, 5);
-        ctx.fillStyle = "rgba(120,200,255,0.9)";
-        ctx.fillRect(-11, -1, 7, 2);
-        ctx.fillRect(4, -1, 7, 2);
-        ctx.restore();
-        ctx.strokeStyle = "rgba(255,255,255,0.6)";
-        ctx.strokeRect(ix - 9, iy - 9, 18, 18);
-        ctx.fillStyle = "#fff";
-        ctx.fillText("ISS", ix + 14, iy - 8);
-      }
-    }
-
-    function loop(now) {
-      raf = 0;
-      if (!visible || document.hidden) return;
-      draw(now);
-      raf = requestAnimationFrame(loop);
-    }
-    const start = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
+    const stop = new AbortController();
+    const fail = () => {
+      if (stop.signal.aborted) return;
+      globe.current = null;
+      setScene("failed");
     };
-
-    function down(e) {
-      drag = { x: e.clientX, y: e.clientY, lon: view.lon, lat: view.lat };
-      canvas.setPointerCapture(e.pointerId);
-    }
-    function move(e) {
-      if (!drag) return;
-      view.lon = drag.lon - ((e.clientX - drag.x) / size) * 180;
-      view.lat = Math.max(
-        -60,
-        Math.min(60, drag.lat + ((e.clientY - drag.y) / size) * 180),
-      );
-      if (reduced.matches) draw(performance.now());
-    }
-    function up() {
-      drag = null;
-      manualUntil = performance.now() + 5000;
-    }
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) start();
-    });
-    io.observe(canvas);
-    const onVis = () => start();
-    document.addEventListener("visibilitychange", onVis);
-    canvas.addEventListener("pointerdown", down);
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener("pointerup", up);
-    canvas.addEventListener("pointercancel", up);
+    const near = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        if (navigator.connection?.saveData) return;
+        try {
+          const { createGlobe } = await import("../lib/globe.js");
+          if (stop.signal.aborted) return;
+          const made = await createGlobe({
+            host: hostRef.current,
+            labels: { station: issRef.current, home: mujRef.current },
+            home: MUJ,
+            maps:
+              innerWidth < 900
+                ? [daySmall, nightSmall, cloudSmall]
+                : [dayLarge, nightLarge, cloudLarge],
+            onLost: fail,
+            signal: stop.signal,
+          });
+          if (stop.signal.aborted || !made) return;
+          globe.current = made;
+          made.update(data.current);
+          setScene("ready");
+        } catch {
+          fail();
+        }
+      },
+      { rootMargin: "700px" },
+    );
+    near.observe(hostRef.current);
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
-      canvas.removeEventListener("pointerdown", down);
-      canvas.removeEventListener("pointermove", move);
-      canvas.removeEventListener("pointerup", up);
-      canvas.removeEventListener("pointercancel", up);
+      near.disconnect();
+      stop.abort();
+      globe.current = null;
     };
   }, []);
 
+  function look(place) {
+    setFocus(place);
+    globe.current?.focus(place);
+  }
+
   const range = iss ? slantRange(MUJ, iss) : null;
+  const height = iss ? elevation(iss, range) : null;
   const statusText = {
     acquiring: "Acquiring signal",
     live: "Live · updates every 5 s",
@@ -401,15 +208,41 @@ export default function GroundStation() {
 
   return (
     <div className="nx-gs" ref={wrapRef}>
-      <div className="nx-gs-globe">
-        <canvas
-          ref={canvasRef}
+      <div className="nx-gs-view">
+        <div
+          className="nx-gs-globe"
+          data-status={scene}
+          ref={hostRef}
           role="img"
           aria-label="Globe showing the International Space Station and Manipal University Jaipur"
-        />
-        <span className="nx-gs-hint nx-mono" aria-hidden="true">
-          Drag to rotate
-        </span>
+        >
+          <img className="nx-gs-still" src={still} alt="" loading="lazy" />
+          <span className="nx-gs-tag nx-mono" ref={issRef}>
+            ISS
+          </span>
+          <span className="nx-gs-tag nx-mono is-home" ref={mujRef}>
+            {MUJ.label}
+          </span>
+        </div>
+        {scene === "ready" && (
+          <div className="nx-gs-tools nx-mono">
+            <button
+              type="button"
+              aria-pressed={focus === "station"}
+              onClick={() => look("station")}
+            >
+              Follow ISS
+            </button>
+            <button
+              type="button"
+              aria-pressed={focus === "home"}
+              onClick={() => look("home")}
+            >
+              Our campus
+            </button>
+            <span aria-hidden="true">Drag to rotate</span>
+          </div>
+        )}
       </div>
       <div className="nx-gs-panel">
         <p className={"nx-gs-status nx-mono is-" + status}>
@@ -462,9 +295,13 @@ export default function GroundStation() {
             </dd>
           </div>
           <div>
-            <dt>Ground station</dt>
+            <dt>From our campus</dt>
             <dd>
-              {MUJ.lat}° N, {MUJ.lon}° E
+              {iss
+                ? height > 0
+                  ? `${fmt(height, 0)}° above horizon`
+                  : "Below horizon"
+                : "—"}
             </dd>
           </div>
         </dl>
@@ -473,7 +310,10 @@ export default function GroundStation() {
           <a href="https://wheretheiss.at/" target="_blank" rel="noreferrer">
             Where the ISS at?
           </a>{" "}
-          API. Dashed line: the last 40 and next 50 minutes of its ground track.
+          API. The line shows the last 40 minutes of its path and the dashes the
+          next 50. The ring marks where it is above the horizon. Daylight is
+          real; the station is drawn larger than life and the clouds are from 14
+          December 2025. Imagery: NASA.
         </p>
       </div>
     </div>

@@ -1,17 +1,23 @@
 import { useEffect, useRef } from "react";
-import day2k from "../assets/earth/earth-day-2k.webp";
-import day4k from "../assets/earth/earth-day-4k.webp";
-import nightUrl from "../assets/earth/earth-night.webp";
+import { createPace } from "../lib/pace.js";
+import cloudLarge from "../assets/earth/hero-cloud-3k.webp";
+import cloudSmall from "../assets/earth/hero-cloud-1k.webp";
+import dayLarge from "../assets/earth/hero-day-4k.webp";
+import daySmall from "../assets/earth/hero-day-2k.webp";
+import nightLarge from "../assets/earth/hero-night-3k.webp";
+import nightSmall from "../assets/earth/hero-night-1k.webp";
 
 /*
  * Earth rising from the bottom of the hero, rendered per pixel in WebGL from
- * NASA's Blue Marble (day, clouds included) and Black Marble (city lights).
+ * NASA's Blue Marble (ground), Black Marble (city lights) and one real VIIRS
+ * pass (clouds). The textures cover only what the hero can show, 29-107° E and
+ * 15° S-44° N, so keep the camera within that range.
  *
  * The planet is a large disc whose top edge is the horizon. Each pixel inside
  * the disc becomes a point on the sphere, is turned into latitude and
  * longitude and lit by a low sun: daylight with ocean glint on the left, city
  * lights on the night side, a blue atmosphere along the limb. India sits just
- * below the horizon at first and the planet turns slowly eastward.
+ * below the horizon and the planet sways slowly.
  */
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -20,6 +26,7 @@ const FRAG = `
 precision highp float;
 uniform sampler2D uDay;
 uniform sampler2D uNight;
+uniform sampler2D uCloud;
 uniform vec2 uRes;
 uniform vec3 uDisc;   // centre x, centre y (px, GL coords), radius (px)
 uniform mat3 uBasis;  // screen right, up, out -> Earth coordinates
@@ -37,7 +44,7 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float v=0.,a=.5;
-  for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}
+  for(int i=0;i<3;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}
   return v;
 }
 
@@ -54,8 +61,9 @@ void main(){
   float sky=1.-smoothstep(1.-px*2.,1.,r);
   if(sky>0.){
     vec2 np=s*vec2(2.6,1.6)+vec2(uTime*.004,0.);
-    float w=fbm(np+fbm(np*1.7+uTime*.01)*1.6);
     float band=exp(-pow((s.y-.62+.35*(s.x-.75))*4.2,2.))*smoothstep(.2,.95,s.x);
+    // Most of the sky is outside the band, so skip the noise there.
+    float w=band>.01?fbm(np+fbm(np*1.7+uTime*.01)*1.6):0.;
     float neb=pow(w,3.2)*band*1.4;
     vec3 nc=mix(vec3(.16,.08,.32),vec3(.55,.42,.95),pow(w,4.)*1.6);
     col+=nc*neb*sky;
@@ -74,26 +82,36 @@ void main(){
     vec3 e=normalize(uBasis*n);
     float lat=asin(clamp(e.y,-1.,1.));
     float lon=atan(e.x,e.z);
-    vec2 uv=vec2(fract((lon+PI)/(2.*PI)),.5-lat/PI);
+    vec2 uv=(vec2(degrees(lon),-degrees(lat))-vec2(29.,-44.))/vec2(78.,59.);
+    vec2 cuv=uv+vec2(uTime*.00006,0.);
+
+    // Break up the edges of the clouds so they stay crisp up close.
+    float grain=fbm(uv*vec2(620.,470.));
+    float cloud=texture2D(uCloud,cuv).r;
+    cloud=clamp(cloud+(grain-.48)*cloud*(1.-cloud)*2.2,0.,1.);
+    // The sun is up and to the left, so shadows fall down and to the right.
+    float shade=texture2D(uCloud,cuv+vec2(-.0032,-.0026)).r;
+
     vec3 day=texture2D(uDay,uv).rgb;
-    day=pow(day,vec3(1.18));
+    float water=smoothstep(.03,.16,day.b-day.r)*(1.-smoothstep(.4,.6,day.g));
+    day=pow(day,vec3(1.08))*(.93+.14*grain);
+    day=mix(day,day*vec3(.5,.78,.86)+vec3(0.,.012,.02),water);
     float night=texture2D(uNight,uv).r;
 
     float ndl=dot(n,uSun);
     float lit=smoothstep(-.12,.32,ndl);
-    float lum=dot(day,vec3(.299,.587,.114));
-    float ocean=smoothstep(.04,.16,day.b-day.r)*(1.-smoothstep(.45,.7,lum));
-    float cloud=smoothstep(.55,.85,lum);
+    vec3 warm=mix(vec3(1.,.66,.42),vec3(1.),smoothstep(-.02,.34,ndl));
 
-    vec3 surf=day*(.06+1.5*max(ndl,0.))*lit;
+    vec3 surf=day*(.05+1.6*max(ndl,0.))*lit*warm*(1.-shade*.55*(1.-cloud));
     vec3 h=normalize(uSun+vec3(0.,0.,1.));
-    float spec=pow(max(dot(n,h),0.),70.)*ocean*lit;
-    surf+=vec3(1.,.93,.82)*spec*.9;
-    surf+=vec3(1.,.95,.9)*cloud*lit*.06;
+    float gloss=pow(max(dot(n,h),0.),60.)+.18*pow(max(dot(n,h),0.),9.);
+    surf+=vec3(1.,.93,.82)*gloss*water*lit*.8*(1.-shade*.6);
+    vec3 top=vec3(.95,.97,1.)*(.05+1.02*pow(max(ndl,0.),.8))*lit*warm;
+    surf=mix(surf,top*(.86+.2*grain),cloud*.94);
 
     float dark=1.-smoothstep(-.18,.12,ndl);
-    float lights=smoothstep(.12,.75,night)*dark*(1.-cloud*.7);
-    surf+=vec3(1.,.72,.38)*lights*1.25;
+    float lights=night*dark*(1.-cloud*.75);
+    surf+=vec3(1.,.72,.38)*lights*1.7;
 
     // Rayleigh tint and haze thickening towards the limb.
     float fres=pow(1.-z,2.6);
@@ -101,7 +119,7 @@ void main(){
     surf+=vec3(.25,.5,1.)*pow(1.-z,7.)*(.25+.75*lit)*.8;
 
     // Cinematic falloff into the bottom of the frame.
-    surf*=mix(.5,1.,smoothstep(0.,.5,s.y));
+    surf*=mix(.66,1.,smoothstep(0.,.5,s.y));
 
     float edge=1.-smoothstep(1.-px,1.+px,r);
     col=mix(col,surf,edge);
@@ -109,7 +127,9 @@ void main(){
   }
 
   float a=clamp(max(alpha,max(col.r,max(col.g,col.b))),0.,1.);
-  gl_FragColor=vec4(col*uFade,a*uFade);
+  // A little noise hides banding in the dark sky.
+  col+=(hash(frag+uTime)-.5)/255.*step(.004,a);
+  gl_FragColor=vec4(max(col,0.)*uFade,a*uFade);
 }`;
 
 function compile(gl, type, src) {
@@ -135,7 +155,7 @@ function upload(gl, unit, img) {
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -144,6 +164,10 @@ function upload(gl, unit, img) {
     gl.TEXTURE_MIN_FILTER,
     gl.LINEAR_MIPMAP_LINEAR,
   );
+  // Keeps the ground sharp where it tilts away near the horizon.
+  const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+  if (aniso)
+    gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   return t;
 }
 
@@ -168,12 +192,7 @@ function basis(lat, lon) {
  * limb: where the horizon sits, as a fraction of the canvas height from the top.
  * onStatus: called with "ready" once the planet is drawn, or "failed".
  */
-export default function EarthHorizon({
-  hostRef,
-  limb = 0.64,
-  nightSide = false,
-  onStatus,
-}) {
+export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
   const canvasRef = useRef(null);
   const statusRef = useRef(onStatus);
   statusRef.current = onStatus;
@@ -182,7 +201,7 @@ export default function EarthHorizon({
     const canvas = canvasRef.current;
     const host = hostRef.current;
     if (!canvas || !host) return;
-    const gl = canvas.getContext("webgl", {
+    const gl = canvas.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
@@ -219,6 +238,7 @@ export default function EarthHorizon({
     for (const n of [
       "uDay",
       "uNight",
+      "uCloud",
       "uRes",
       "uDisc",
       "uBasis",
@@ -228,10 +248,11 @@ export default function EarthHorizon({
     ])
       u[n] = gl.getUniformLocation(program, n);
 
-    const sun = nightSide ? [-0.48, 0.04, -0.88] : [-0.7, 0.42, 0.58];
+    const sun = [-0.56, 0.44, 0.7];
     const len = Math.hypot(...sun);
     gl.uniform3f(u.uSun, sun[0] / len, sun[1] / len, sun[2] / len);
 
+    const pace = createPace();
     const st = {
       w: 1,
       h: 1,
@@ -248,8 +269,8 @@ export default function EarthHorizon({
 
     function layout() {
       const b = canvas.getBoundingClientRect();
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const budget = 2.4e6;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2) * pace.quality;
+      const budget = 4.4e6;
       if (b.width * b.height * dpr * dpr > budget)
         dpr = Math.max(0.75, Math.sqrt(budget / (b.width * b.height)));
       st.dpr = dpr;
@@ -271,13 +292,10 @@ export default function EarthHorizon({
       st.tilt[1] += (st.tiltTarget[1] - st.tilt[1]) * 0.04;
       // Disc centre over the southern Indian Ocean puts India near the limb.
       const lat = rad(-50 + st.tilt[1] * 2.5);
-      const lon = rad(68 + t * 0.35 + st.tilt[0] * 4);
+      const lon = rad(68 + Math.sin(t * 0.05) * 5 + st.tilt[0] * 4);
       gl.uniformMatrix3fv(u.uBasis, false, basis(lat, lon));
       gl.uniform1f(u.uTime, t);
-      gl.uniform1f(
-        u.uFade,
-        Math.min(1, reduced.matches || nightSide ? 1 : t / 1.6),
-      );
+      gl.uniform1f(u.uFade, Math.min(1, reduced.matches ? 1 : t / 1.6));
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -287,6 +305,7 @@ export default function EarthHorizon({
       st.raf = 0;
       if (st.disposed || !st.visible || document.hidden) return;
       draw(now);
+      if (pace(now)) layout();
       if (!reduced.matches) st.raf = requestAnimationFrame(loop);
     }
     const startLoop = () => {
@@ -315,13 +334,18 @@ export default function EarthHorizon({
 
     const big =
       gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 &&
-      Math.max(window.innerWidth, window.innerHeight) > 900;
-    Promise.all([decode(big ? day4k : day2k), decode(nightUrl)])
+      window.innerWidth > 900 &&
+      !navigator.connection?.saveData;
+    const maps = big
+      ? [dayLarge, nightLarge, cloudLarge]
+      : [daySmall, nightSmall, cloudSmall];
+    Promise.all(maps.map(decode))
       .then((images) => {
         if (st.disposed || gl.isContextLost()) return;
         st.textures = images.map((img, unit) => upload(gl, unit, img));
         gl.uniform1i(u.uDay, 0);
         gl.uniform1i(u.uNight, 1);
+        gl.uniform1i(u.uCloud, 2);
         st.ready = true;
         st.start = performance.now();
         layout();
@@ -347,7 +371,7 @@ export default function EarthHorizon({
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
     };
-  }, [hostRef, limb, nightSide]);
+  }, [hostRef, limb]);
 
   return <canvas ref={canvasRef} className="nx-earth" aria-hidden="true" />;
 }

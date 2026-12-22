@@ -3,7 +3,6 @@ import os
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
-from psycopg.rows import dict_row
 
 from access import database
 from main import app
@@ -11,20 +10,6 @@ from main import app
 TOKEN = "test-" * 8
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
 URL = "/api/pages/events"
-
-
-@pytest.fixture
-def client(monkeypatch):
-    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-    monkeypatch.setenv("ADMIN_TOKEN", TOKEN)
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as db:
-        app.dependency_overrides[database] = lambda: db
-        try:
-            with TestClient(app) as api:
-                yield api
-        finally:
-            db.rollback()
-            app.dependency_overrides.clear()
 
 
 def test_public_pages(client):
@@ -110,6 +95,45 @@ def test_reject_bad_image(client, bad):
     assert client.get(URL).json() == data
 
 
+def test_read_only_preserves_public_pages_and_blocks_existing_sessions(
+    client, monkeypatch
+):
+    from access import id_token
+
+    page = client.get(URL).json()
+    monkeypatch.setenv("EDITOR_READ_ONLY", "1")
+    assert client.put(URL, json=page, headers=AUTH).status_code == 503
+    monkeypatch.setenv("EDITOR_READ_ONLY", "0")
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "club-client")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "owner@gmail.com")
+    claims = {"email": "owner@gmail.com", "email_verified": True, "sub": "owner"}
+    monkeypatch.setattr(id_token, "verify_oauth2_token", lambda *a, **kw: claims)
+    body = {"credential": "test"}
+    login = client.post("/api/admin/login", json=body).json()
+    headers = {"Authorization": "Bearer " + login["token"]}
+    history = client.get("/api/admin/activity", headers=headers).json()
+
+    monkeypatch.setenv("EDITOR_READ_ONLY", "1")
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/admin/config").json() == {
+        "client_id": None,
+        "local": False,
+        "read_only": True,
+    }
+    assert client.post("/api/admin/login", json=body).status_code == 503
+    assert client.post("/api/admin/logout", headers=headers).status_code == 503
+    assert client.put(URL, headers=headers, json=page).status_code == 503
+    grant = {"email": "other@gmail.com", "role": "viewer"}
+    assert (
+        client.put("/api/admin/members", headers=headers, json=grant).status_code == 503
+    )
+    assert client.get(URL).json() == page
+    assert client.get("/api/admin/activity", headers=headers).json() == history
+
+    monkeypatch.setenv("EDITOR_READ_ONLY", "0")
+    assert client.put(URL, headers=headers, json=page).status_code == 200
+
+
 def test_google_roles_and_revocation(client, monkeypatch):
     from access import id_token
 
@@ -158,7 +182,16 @@ def test_google_roles_and_revocation(client, monkeypatch):
     page = client.get(URL).json()
     assert client.put("/api/pages/home", headers=editor, json=page).status_code == 403
     assert client.put(URL, headers=editor, json=page).status_code == 200
+    assert client.put(URL, headers=editor, json=page).status_code == 409
     assert client.get(activity, headers=editor).status_code == 403
+    published = [
+        e
+        for e in client.get(activity, headers=owner).json()
+        if e["action"] == "Published"
+    ]
+    assert published[0]["actor"] == "other@gmail.com"
+    assert published[0]["target"] == f"events · revision {page['version'] + 1}"
+    assert sum(e["target"] == published[0]["target"] for e in published) == 1
     assert grant("viewer") == 200
     assert client.put(URL, headers=editor, json=page).status_code == 401
     viewer = headers("other@gmail.com")
@@ -228,6 +261,64 @@ def test_google_token_checks(client, monkeypatch):
     assert sign().json()["role"] == "super_admin"
 
 
+def test_local_token_requires_opt_in(client, monkeypatch):
+    page = client.get(URL).json()
+    with TestClient(app, client=("192.0.2.10", 5000)) as remote:
+        assert not remote.get("/api/admin/config").json()["local"]
+        assert remote.put(URL, headers=AUTH, json=page).status_code == 503
+    monkeypatch.delenv("ALLOW_LOCAL_TOKEN")
+    assert not client.get("/api/admin/config").json()["local"]
+    assert client.put(URL, headers=AUTH, json=page).status_code == 503
+    monkeypatch.setenv("ALLOW_LOCAL_TOKEN", "1")
+    monkeypatch.setenv("RENDER", "true")
+    assert not client.get("/api/admin/config").json()["local"]
+    assert client.put(URL, headers=AUTH, json=page).status_code == 503
+
+
+def test_failed_logins_persist_across_requests(monkeypatch):
+    from access import digest, id_token
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "club-client")
+    monkeypatch.setenv("SUPER_ADMIN_EMAIL", "owner@gmail.com")
+    calls = []
+
+    def reject(*args, **kwargs):
+        calls.append(1)
+        raise ValueError()
+
+    monkeypatch.setattr(id_token, "verify_oauth2_token", reject)
+    address = "192.0.2.42"
+    other = "192.0.2.43"
+    keys = [digest(address), digest(other)]
+    with (
+        psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as db,
+        TestClient(app, client=(address, 5000)) as api,
+        TestClient(app, client=(other, 5000)) as second,
+    ):
+
+        def attempt(client=api):
+            return client.post(
+                "/api/admin/login",
+                json={"credential": "bad"},
+                headers={"X-Forwarded-For": str(len(calls))},
+            )
+
+        try:
+            for _ in range(10):
+                assert attempt().status_code == 401
+            blocked = attempt()
+            assert blocked.status_code == 429
+            assert 1 <= int(blocked.headers["Retry-After"]) <= 60
+            assert len(calls) == 10
+            assert attempt(second).status_code == 401
+            db.execute(
+                "UPDATE login_limits SET resets=now() WHERE client=%s", (keys[0],)
+            )
+            assert attempt().status_code == 401
+        finally:
+            db.execute("DELETE FROM login_limits WHERE client=ANY(%s)", (keys,))
+
+
 def test_publish_finishes_transaction_before_sending_success(client):
     # The visitor can reload as soon as the editor receives the response.
     connection = app.dependency_overrides[database]()
@@ -248,5 +339,5 @@ def test_publish_finishes_transaction_before_sending_success(client):
 
     page = client.get(URL).json()
     app.dependency_overrides[database] = transaction
-    with TestClient(check_response) as editor:
+    with TestClient(check_response, client=("127.0.0.1", 5000)) as editor:
         assert editor.put(URL, json=page, headers=AUTH).status_code == 200

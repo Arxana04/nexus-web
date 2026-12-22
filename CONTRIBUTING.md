@@ -10,7 +10,7 @@ git pull --ff-only
 git switch -c feat/3-about-page
 ```
 
-Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes under `frontend/src/pages` and coordinate shared navigation and layout edits. Public pages follow the [UI/UX guide](docs/FRONTEND.md), with Home as the benchmark; attach desktop and mobile screenshots to visual PRs.
+Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes inside that page's folder under `frontend/src/pages`. The shared header and footer are [locked](docs/FRONTEND.md#building-another-page): a PR that changes them fails its checks unless the frontend lead adds the `header-footer` label. Public pages follow the [UI/UX guide](docs/FRONTEND.md), with Home as the benchmark; attach desktop and mobile screenshots to visual PRs.
 
 ## Run the checks
 
@@ -41,7 +41,7 @@ Use `uv add` for dependencies and commit uv.lock. For schema changes, create a n
 Use a disposable migrated database. Browser tests write to Events and increment its revision. Stop existing servers on ports 5173 and 8000. With Chrome installed, run from `frontend/`
 
 ```sh
-DATABASE_URL='postgresql://nexus:local_only@127.0.0.1:5432/nexus' ADMIN_TOKEN=$(openssl rand -hex 32) npm test
+DATABASE_URL='postgresql://nexus:local_only@127.0.0.1:5432/nexus' ALLOW_LOCAL_TOKEN=1 ADMIN_TOKEN=$(openssl rand -hex 32) npm test
 ```
 
 The example assumes your local Compose database is disposable. CI installs Chromium and uses a fresh PostgreSQL service.

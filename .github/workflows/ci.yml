@@ -52,6 +52,7 @@ jobs:
           --health-cmd "pg_isready -U nexus -d nexus_test"
           --health-interval 3s --health-timeout 3s --health-retries 15
     env:
+      ALLOW_LOCAL_TOKEN: "1"
       DATABASE_URL: postgresql://nexus:test_only@127.0.0.1:5432/nexus_test
     defaults:
       run:

@@ -9,61 +9,292 @@ test("six public pages and legacy redirect", async ({ page }) => {
   await expect(page).toHaveURL(/\/projects$/);
 });
 
-for (const section of ["Team", "Events", "Projects"]) {
-  test("publish, replace and remove photos on " + section, async ({ page }) => {
+async function openEditor(page, section) {
+  await page.goto("/admin");
+  await page.getByLabel("Editor token").fill(process.env.ADMIN_TOKEN);
+  await page.getByRole("button", { name: "Open editor" }).click();
+  await page.getByRole("button", { name: section, exact: true }).click();
+  await expect(page.locator("legend").first()).toContainText(section);
+}
+
+async function publish(page, section) {
+  await page.getByRole("button", { name: "Publish changes" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Published to " + section + ".",
+  );
+}
+
+const forms = {
+  Team: {
+    add: "+ Add member",
+    name: "Full name",
+    async fill(row) {
+      await row.getByLabel("Role or team").fill("Radio");
+      await row.getByLabel("Section").selectOption("head");
+    },
+    shown: ["Radio"],
+  },
+  Projects: {
+    add: "+ Add project",
+    name: "Project name",
+    async fill(row) {
+      await row.getByLabel("Status").selectOption("Testing");
+      await row.getByLabel("Area").fill("Test area");
+      await row.getByLabel("Summary").fill("Test summary");
+      await row.getByRole("button", { name: "+ Add link" }).click();
+      await row.getByLabel("Label 1").fill("Test code");
+      await row.getByLabel("Address 1").fill("https://example.org/code");
+    },
+    shown: ["Testing", "Test area", "Test summary", "Test code"],
+  },
+};
+
+for (const [section, form] of Object.entries(forms)) {
+  test("publish typed records and photos on " + section, async ({ page }) => {
     test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
-    const slug = section.toLowerCase();
-    await page.goto("/admin");
-    await page.getByRole("button", { name: section }).click();
-    await expect(page.locator("legend")).toContainText(section);
-    const add = page.getByText("+ Add entry");
-    await add.click();
+    await openEditor(page, section);
+    await page.getByRole("button", { name: form.add }).click();
     const row = page.locator(".entry").last();
-    await row.locator("input[type=file]").setInputFiles({
+    await expect(row.getByLabel(form.name)).toBeFocused();
+    await row.getByLabel(form.name).fill("Test entry");
+    await form.fill(row);
+    const file = row.locator("input[type=file]");
+    await file.setInputFiles({
       name: "test.png",
       mimeType: "image/png",
-      buffer: await add.screenshot(),
+      buffer: await page.locator("h1").screenshot(),
     });
     await expect(row.locator("img")).toBeVisible();
-    await row.getByLabel("Name or caption").fill("Test entry");
-    await page.getByLabel("Editor token").fill(process.env.ADMIN_TOKEN);
+    await publish(page, section);
+
     const visitor = await page.context().newPage();
-    async function publish() {
-      await page.getByText("Publish changes").click();
-      await expect(page.getByRole("status")).toHaveText(
-        "Published to " + section + ".",
-      );
-      await visitor.goto("/" + slug);
+    const open = async () => {
+      await visitor.goto("/" + section.toLowerCase());
       await expect(visitor.locator("h1")).toBeVisible();
-    }
-    await publish();
-    const image = visitor
-      .locator("li")
+    };
+    await open();
+    const entry = visitor
+      .locator("main :is(li, article, .nx-crew-row)")
       .filter({ hasText: "Test entry" })
-      .locator("img");
-    await expect(image).toHaveJSProperty("complete", true);
+      .first();
+    for (const text of form.shown) await expect(entry).toContainText(text);
+    // A project shows its photo in the details dialog.
+    const dialog = visitor.getByRole("dialog", { name: "Test entry" });
+    const image = (section === "Projects" ? dialog : entry)
+      .locator("img")
+      .last();
+    const showPhoto = async () => {
+      if (section !== "Projects") return entry.scrollIntoViewIfNeeded();
+      await entry.getByRole("button", { name: "Test entry" }).click();
+      await expect(dialog).toContainText("Test summary");
+    };
+    await showPhoto();
+    await expect(image).toHaveAttribute("src", /api\/images/);
     await expect
       .poll(() => image.evaluate((el) => el.naturalWidth))
       .toBeGreaterThan(0);
     const before = await image.getAttribute("src");
-    await row.locator("input[type=file]").setInputFiles({
+
+    // Replace, then remove the photo.
+    await file.setInputFiles({
       name: "second.png",
       mimeType: "image/png",
-      buffer: await page.locator("legend").screenshot(),
+      buffer: await page.locator("legend").first().screenshot(),
     });
     await expect(row.locator("img")).toHaveAttribute("src", /^data:/);
-    await publish();
+    await publish(page, section);
+    await open();
+    await showPhoto();
     await expect(image).toHaveAttribute("src", /api\/images/);
     expect(await image.getAttribute("src")).not.toEqual(before);
-    await row.getByText("Remove image").click();
-    await publish();
-    await expect(visitor.getByText("Test entry")).toBeVisible();
-    await expect(image).toHaveCount(0);
-    await row.getByText("Delete entry").click();
-    await publish();
+    await row.getByRole("button", { name: "Remove photo" }).click();
+    await publish(page, section);
+    await open();
+    await expect(entry).toBeVisible();
+    await expect(entry.locator("img")).toHaveCount(0);
+
+    // Archive hides the entry and keeps its details.
+    await row.getByRole("button", { name: "Archive" }).click();
+    await publish(page, section);
+    await open();
+    await expect(visitor.getByText("Test entry")).toHaveCount(0);
+    await openEditor(page, section);
+    await expect(row).toContainText("Archived");
+    await row.locator(".entry-toggle").click();
+    await expect(row.getByLabel(form.name)).toHaveValue("Test entry");
+    await row.getByRole("button", { name: "Restore to page" }).click();
+    await publish(page, section);
+    await open();
+    for (const text of form.shown) await expect(entry).toContainText(text);
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await row.getByRole("button", { name: "Delete entry" }).click();
+    await publish(page, section);
+    await open();
     await expect(visitor.getByText("Test entry")).toHaveCount(0);
   });
 }
+
+test("publish, archive and delete a typed event", async ({ page }) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  // The Events page is not built yet (#5), so check what visitors can read.
+  const published = async () => {
+    const content = await (await page.request.get("/api/pages/events")).json();
+    const index = content.items.indexOf("Test entry");
+    return index < 0
+      ? null
+      : { ...content.details[index], photo: Boolean(content.images[index]) };
+  };
+  await openEditor(page, "Events");
+  await page.getByRole("button", { name: "+ Add event" }).click();
+  const row = page.locator(".entry").last();
+  await row.getByLabel("Event name").fill("Test entry");
+  const starts = row.getByRole("group", { name: "Starts" });
+  await starts.getByLabel("Date").fill("2099-01-10");
+  await starts.getByLabel("Time in Jaipur").fill("14:00");
+  await row.getByLabel("Venue").fill("Test lobby");
+  await row
+    .getByLabel("Registration link")
+    .fill("https://example.org/register");
+  await row.locator("input[type=file]").setInputFiles({
+    name: "test.png",
+    mimeType: "image/png",
+    buffer: await page.locator("h1").screenshot(),
+  });
+  await expect(row.locator("img")).toBeVisible();
+  await publish(page, "Events");
+  expect(await published()).toEqual({
+    starts_at: "2099-01-10T14:00+05:30",
+    venue: "Test lobby",
+    registration_url: "https://example.org/register",
+    photo: true,
+  });
+  await row.getByRole("button", { name: "Archive" }).click();
+  await publish(page, "Events");
+  expect(await published()).toBeNull();
+  await row.getByRole("button", { name: "Restore to page" }).click();
+  await publish(page, "Events");
+  expect(await published()).toMatchObject({ venue: "Test lobby" });
+  page.once("dialog", (dialog) => dialog.accept());
+  await row.getByRole("button", { name: "Delete entry" }).click();
+  await publish(page, "Events");
+  expect(await published()).toBeNull();
+});
+
+test("reorder entries and keep keyboard focus", async ({ page }) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  await openEditor(page, "Projects");
+  for (const name of ["First", "Second"]) {
+    await page.getByRole("button", { name: "+ Add project" }).click();
+    await page.locator(".entry").last().getByLabel("Project name").fill(name);
+  }
+  const up = page.getByRole("button", { name: "Move Second up" });
+  await up.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".entry strong")).toHaveText(["Second", "First"]);
+  await expect(
+    page.getByRole("button", { name: "Move Second down" }),
+  ).toBeFocused();
+  await publish(page, "Projects");
+  await page.goto("/projects");
+  await expect(page.locator("main h3").first()).toHaveText("Second");
+  await openEditor(page, "Projects");
+  for (let i = 0; i < 2; i++) {
+    await page.locator(".entry-toggle").first().click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete entry" }).click();
+  }
+  await publish(page, "Projects");
+});
+
+test("invalid entries are not published and are pointed out", async ({
+  page,
+}) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  await openEditor(page, "Events");
+  await page.getByRole("button", { name: "+ Add event" }).click();
+  const row = page.locator(".entry").last();
+  const save = page.getByRole("button", { name: "Publish changes" });
+
+  // The browser opens a closed entry to show what is missing.
+  await row.locator(".entry-toggle").click();
+  await expect(row.getByLabel("Event name")).toBeHidden();
+  await save.click();
+  await expect(row.getByLabel("Event name")).toBeFocused();
+
+  // The API checks what the browser cannot.
+  await row.getByLabel("Event name").fill("Backwards");
+  await row
+    .getByRole("group", { name: "Starts" })
+    .getByLabel("Date")
+    .fill("2099-01-10");
+  await row
+    .getByRole("group", { name: "Ends" })
+    .getByLabel("Date")
+    .fill("2099-01-09");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Not published");
+  await expect(row.getByRole("alert")).toBeVisible();
+
+  // Leaving asks first.
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Team", exact: true }).click();
+  await expect(row.getByLabel("Event name")).toHaveValue("Backwards");
+});
+
+test("a listed member gets a new name, role, section and photo", async ({
+  page,
+}) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  await openEditor(page, "Team");
+  const row = page.locator(".entry").first();
+  await row.locator(".entry-toggle").click();
+  await expect(row).toContainText("This is a stock photo");
+  await row.getByLabel("Full name").fill("Renamed Member");
+  await row.getByLabel("Role or team").fill("Website lead");
+  await row.getByLabel("Section").selectOption("web");
+  await row.locator("input[type=file]").setInputFiles({
+    name: "own.png",
+    mimeType: "image/png",
+    buffer: await page.locator("h1").screenshot(),
+  });
+  await expect(row).not.toContainText("This is a stock photo");
+  await publish(page, "Team");
+
+  await page.goto("/team");
+  const card = page.locator("#makers li").filter({ hasText: "Renamed Member" });
+  await expect(card).toContainText("Website lead");
+  // Only a real photo is described as the person.
+  await expect(card.getByRole("img", { name: "Renamed Member" })).toHaveCount(
+    1,
+  );
+  // Everyone else kept their built-in portrait.
+  const portraits = page.locator("main li figure img");
+  await expect(portraits).toHaveCount(18);
+  await expect(portraits.first()).toHaveAttribute("src", /api\/images/);
+  await expect(page.getByText("stock photos from Pexels")).toBeVisible();
+});
+
+test("a wrong editor token is refused", async ({ page }) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  await page.goto("/admin");
+  await page.getByLabel("Editor token").fill("wrong");
+  await page.getByRole("button", { name: "Open editor" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Check your editor token.");
+  await expect(page.getByText("Publish changes")).toHaveCount(0);
+});
+
+test("paused editor explains why editing is unavailable", async ({ page }) => {
+  await page.route("**/api/admin/config", (route) =>
+    route.fulfill({ json: { local: false, client_id: null, read_only: true } }),
+  );
+  await page.goto("/admin");
+  await expect(page.getByRole("alert")).toContainText(
+    "Editing is temporarily paused",
+  );
+  await expect(page.getByLabel("Editor token")).toHaveCount(0);
+  await expect(page.getByText("Publish changes")).toHaveCount(0);
+});
 
 test("Google owner manages access and signs out", async ({ page }) => {
   let members = [];
@@ -112,6 +343,15 @@ test("Google owner manages access and signs out", async ({ page }) => {
     return route.fulfill({ json: members });
   });
   await page.goto("/admin");
+  await page.route(
+    "**/api/admin/login",
+    (route) => route.fulfill({ status: 429, headers: { "Retry-After": "17" } }),
+    { times: 1 },
+  );
+  await page.getByText("Sign in with Google").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Try again in 17 seconds",
+  );
   await page.getByText("Sign in with Google").click();
   await page.getByText("Access & logs").click();
   await page.getByLabel("Google email").fill("team@gmail.com");

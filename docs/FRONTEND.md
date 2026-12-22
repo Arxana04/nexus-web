@@ -31,14 +31,14 @@ Tokens are CSS custom properties on `.nx-home` in [`home.css`](../frontend/src/p
 
 | Token                           | Value                           | Use                                                       |
 | ------------------------------- | ------------------------------- | --------------------------------------------------------- |
-| `--bg0`                         | `#000000`                       | Hero, orbit strip, footer, header backdrop                |
+| `--bg0`                         | `#000000`                       | Hero, campus flight, footer, header backdrop              |
 | `--bg`                          | `#050506`                       | Default page background                                   |
 | `--bg2` / `--bg3`               | `#0b0b0e` / `#131317`           | Alternating sections, cards                               |
 | `--panel`                       | `rgba(255,255,255,.035)`        | Card and panel fill                                       |
 | `--line` / `--line2`            | white at 9% / 20%               | Dividers, borders, hover borders                          |
 | `--text`                        | `#f4f4f6`                       | Headings and body                                         |
 | `--dim`                         | `#a3a3ad`                       | Secondary text, ledes                                     |
-| `--faint`                       | `#6e6e78`                       | Captions and credits only, never body copy                |
+| `--faint`                       | `#7d7d88`                       | Captions and credits only, never body copy                |
 | `--cyan`                        | `#3cc8ff`                       | Accent: the heading dot, links, focus ring, active states |
 | `--blue`, `--violet`            | `#2f6bff`, `#8a6bff`            | Gradients and glows only                                  |
 | `--paper`, `--ink`, `--ink-dim` | `#ecebe5`, `#121317`, `#56585f` | Light "editorial" panels such as the Dispatch             |
@@ -53,7 +53,7 @@ Keep cyan to accents. A page should not have large cyan or blue areas.
 | `--f-mono`    | JetBrains Mono Variable         | Labels, metadata, numbers (`.nx-mono`) |
 | `--f-serif`   | Instrument Serif (incl. italic) | Occasional editorial emphasis only     |
 
-The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. Import them once per page entry, as `HomePage.jsx` does.
+The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. `SiteLayout` imports them.
 
 | Element      | Size                              | Notes                                                                                        |
 | ------------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -98,21 +98,73 @@ Reuse these from `frontend/src/pages/home/` instead of rebuilding them.
 | `OrbitRing`   | `components/OrbitRing.jsx`                             | Image carousels (accessible: drag, arrows, keyboard)               |
 | `HomeHeader`  | `components/HomeHeader.jsx`                            | Header with active link, mobile menu and focus handling            |
 
+These are in `frontend/src/components/`:
+
+| Piece         | Use it for                                                   |
+| ------------- | ------------------------------------------------------------ |
+| `PageHero`    | The opening section: readout row, title, introduction, photo |
+| `SectionHead` | The numbered heading of every section                        |
+| `JumpLink`    | Links and buttons that scroll within the page                |
+
 Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Other pages should not add another WebGL hero; a photograph with `Starfield` is enough.
 
-### Using the system on another page
+The Team page's committee constellation (`pages/team/constellation.js`), Home's live globe (`pages/home/lib/globe.js`) and Home's campus flight (`pages/home/campus/`) are the only three.js scenes. Each loads only when its section is near, draws nothing off screen, lowers its resolution on slow graphics and leaves a still image when WebGL fails or data saver is on. If its look changes, recapture `assets/earth/constellation.webp` or `assets/earth/globe-still.webp`.
 
-The tokens and classes are scoped to `.nx-home` so Home cannot leak into pages that have not migrated. Until they move into a shared stylesheet:
+Home's `Ticker` shows the updates that editors write as plain text. It picks artwork and a link from the words (`looks` in `components/Ticker.jsx`): add a line there, and a 216×144 thumbnail, for a new event.
 
-1. Keep your page inside `SiteLayout` unless the page owner and reviewers agree to give it its own header and footer like Home.
-2. Copy the token values from this guide into your page's stylesheet under your page's root class, with the same names, so a later move to shared tokens is a rename-free change.
-3. Do not import `home.css` into another page; it is large and styles Home-specific sections.
+### Building another page
 
-Moving the tokens, buttons and section head into a shared file is welcome as its own PR. Coordinate with the other page owners first, because it touches every page.
+About Us and Events currently have only the header and footer. Build them in `AboutPage.jsx` and `EventsPage.jsx`, and keep all their files in `pages/about/` and `pages/events/`.
+
+**The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
+
+- `tests/shell.mjs` compares the header and footer of every page, on phone and desktop, and fails if their text, links or look differ
+- The **Header and footer** workflow fails a PR that edits `SiteLayout.jsx`, `HomeHeader.jsx`, `HomeFooter.jsx`, `NexusSymbol.jsx`, `Wordmark.jsx` or `home.css`. For an intended change, the frontend lead adds the `header-footer` label
+
+Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
+
+```jsx
+export default function ExamplePage() {
+  const { content, ready } = usePageContent("example");
+  return (
+    <>
+      <PageHero
+        page="example"
+        label="Short label"
+        title={content.title}
+        description={content.description}
+        readout={["Readout", "One true fact"]}
+        photo={photo}
+        credit="What it shows · Source"
+      >
+        <JumpLink className="nx-btn" to="list">
+          See the list
+        </JumpLink>
+      </PageHero>
+      <section className="nx-section" id="list" aria-labelledby="list-title">
+        <div className="nx-wrap">
+          <SectionHead id="list-title" index="01" label="Label" title="Title" />
+        </div>
+      </section>
+    </>
+  );
+}
+```
+
+- Add the page to `pages` in `pages/home/data.js` and a lazy route in `App.jsx`, so visitors only download pages they open.
+- Link within a page with `JumpLink`. A plain `href="#id"` opens Home on GitHub Pages, because routes live in the hash there.
+- Read editor content with `usePageContent(slug)` and `entriesOf(content)`. Wait for `ready` before drawing a list, so old content does not flash.
+- Put styles in one CSS file per page and prefix its classes. Colours and sizes come from the tokens.
+- Give an empty list a real section (`.nx-empty`) that tells visitors what to do next.
+- Never change `className` through React state on a `data-reveal` element. The animation adds a class of its own.
 
 ## Imagery
 
 - Prefer real club photography (events, team, builds). Ask before publishing members' faces or names.
+- Team portraits in `pages/team/assets/portraits/` are stock stand-ins from Pexels ([free licence](https://www.pexels.com/license/)). The file name is the photo id: `https://www.pexels.com/photo/<id>/`. They carry `placeholder: true`, which the editor clears when a member's own photo is uploaded. Never describe one as the member.
+- Home's hero and globe use NASA's Blue Marble Next Generation (December 2004), Black Marble 2016 and the VIIRS (Suomi NPP) pass of 14 December 2025 from NASA GIBS. The hero's textures cover 29–107° E, 15° S–44° N.
+- The Team page Earth was rendered from NASA's 500 m Black Marble 2016 tiles. The constellation's `assets/earth/` textures are crops (17–137° E, 45° S–75° N) of NASA's Blue Marble Next Generation, Black Marble 2016 and the VIIRS (Suomi NPP) pass of 14 December 2025 from NASA GIBS.
+- Home's campus is drawn in code. Building outlines, roads and greens in `pages/home/campus/plan.js` come from OpenStreetMap (© OpenStreetMap contributors, ODbL), so keep the credit in that section. Heights and façade details are estimates made from photos, and so are the gates, cars and people; the photos themselves are not in the repo. If the campus's look changes, recapture `pages/home/assets/campus-still.webp` (1600 × 900) with the text hidden.
 - Space imagery: NASA images are public domain; credit them in the page or footer ("NASA · ISS Expedition 74"). ESA and others have their own licences; check before use.
 - AI-generated images are allowed only for illustrations, must be labelled as such in the credits, and must never depict real members, real events or claimed club hardware.
 - Export as WebP, sized for the slot (1200px wide is plenty for cards, 2048px for full-bleed). Keep each image under about 400 KB.
@@ -123,7 +175,7 @@ Moving the tokens, buttons and section head into a shared file is welcome as its
 
 - Short, plain sentences. Say what Nexus does, not adjectives about it.
 - Facts must be real: department (CSE), established December 2020, faculty coordinator, membership fee. Check with the club before adding numbers.
-- Page text that editors manage comes from `getPageContent(slug)` with fallback copy in `lib/content.js`. Design for long and short titles and for an empty list.
+- Page text that editors manage comes from `usePageContent(slug)` with fallback copy in `lib/content.js`. Event, project and team fields are defined in [`records.py`](../backend/records.py). Design for long and short titles and for an empty list.
 - Times are Indian Standard Time; use `IstClock` or format with `Asia/Kolkata`.
 
 ## Accessibility checklist
@@ -138,12 +190,12 @@ Moving the tokens, buttons and section head into a shared file is welcome as its
 
 ## Performance budget
 
-Home today, for reference: JS about 264 KB (88 KB gzip) for the whole app, CSS about 45 KB. Another page should add no more than about 30 KB of gzip JS and 15 KB of CSS.
+Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home adds 17 KB of gzip JS, plus three.js when its globe comes near and another 51 KB for the campus flight. Every other page adds 7 KB or less, apart from the Team constellation, which also loads three.js when scrolled to. A new page should add no more than about 15 KB of gzip JS and 15 KB of CSS.
 
 - No new runtime dependencies for effects that CSS or a small component can do
 - Animations use `transform` and `opacity`; pause canvas loops off-screen (IntersectionObserver) and in hidden tabs
-- Cap canvas pixel ratio at 1.5
-- Do not call the API on an interval unless `VITE_API_URL` is set (see `useHomeContent`)
+- Cap canvas pixel ratio at 2 and set a pixel budget; use `createPace` (`pages/home/lib/pace.js`) to lower it on slow devices
+- Do not call the API on an interval unless `VITE_API_URL` is set (see `usePageContent`)
 
 ## Before you open a PR
 

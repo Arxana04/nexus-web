@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { links, pages } from "../data.js";
+import JumpLink from "../../../components/JumpLink.jsx";
 import Wordmark from "./Wordmark.jsx";
 import NexusSymbol from "./NexusSymbol.jsx";
 
@@ -33,10 +34,14 @@ export default function HomeHeader({ showWordmark = false }) {
 
   return (
     <header className={"nx-header" + (scrolled ? " is-scrolled" : "")}>
-      <a className="nx-skip" href="#nx-main">
+      <JumpLink className="nx-skip" to="nx-main">
         Skip to content
-      </a>
-      <Link className="nx-brand" to="/" aria-label="Nexus home">
+      </JumpLink>
+      <Link
+        className={"nx-brand" + (showWordmark ? " has-wordmark" : "")}
+        to="/"
+        aria-label="Nexus home"
+      >
         <NexusSymbol className="nx-brand-mark" dotScale={1.9} />
         {showWordmark && <Wordmark className="nx-brand-wordmark" />}
       </Link>

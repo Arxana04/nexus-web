@@ -1,0 +1,13 @@
+# The header, footer and the look they share are the same on every page.
+# Changes to them need the frontend lead. Pages live in their own folders.
+/frontend/index.html                                  @JayDev-27
+/frontend/src/App.jsx                                 @JayDev-27
+/frontend/src/components/SiteLayout.jsx               @JayDev-27
+/frontend/src/pages/home/home.css                     @JayDev-27
+/frontend/src/pages/home/data.js                      @JayDev-27
+/frontend/src/pages/home/components/HomeHeader.jsx    @JayDev-27
+/frontend/src/pages/home/components/HomeFooter.jsx    @JayDev-27
+/frontend/src/pages/home/components/NexusSymbol.jsx   @JayDev-27
+/frontend/src/pages/home/components/Wordmark.jsx      @JayDev-27
+/frontend/tests/shell.mjs                             @JayDev-27
+/.github/                                             @JayDev-27

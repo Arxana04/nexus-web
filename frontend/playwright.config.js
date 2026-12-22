@@ -7,7 +7,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "cd ../backend && uv run --locked uvicorn main:app",
+      command: "cd ../backend && uv run --locked python -m uvicorn main:app",
       url: "http://127.0.0.1:8000/api/health",
     },
     {

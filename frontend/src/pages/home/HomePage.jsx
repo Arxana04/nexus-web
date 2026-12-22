@@ -1,3 +1,4 @@
+import JumpLink from "../../components/JumpLink.jsx";
 import HomeFooter from "./components/HomeFooter.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -6,121 +7,21 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./home.css";
-import { fallbackContent, getPageContent } from "../../lib/content.js";
+import { usePageContent } from "../../lib/usePageContent.js";
 import earthLimb from "./assets/earth-limb.webp";
 import GroundStation from "./components/GroundStation.jsx";
 import HomeHeader from "./components/HomeHeader.jsx";
 import satellite from "./assets/satellite.webp";
 import EarthHorizon from "./components/EarthHorizon.jsx";
 import LogoMatrix from "./components/LogoMatrix.jsx";
-import OrbitRing from "./components/OrbitRing.jsx";
+import Campus from "./components/Campus.jsx";
 import Starfield from "./components/Starfield.jsx";
+import Ticker from "./components/Ticker.jsx";
 import Wordmark from "./components/Wordmark.jsx";
 import { IstClock, Scramble, useReveal } from "./components/fx.jsx";
-import {
-  MUJ,
-  clubFile,
-  contrasts,
-  dispatch,
-  links,
-  orbitFrames,
-  tracks,
-} from "./data.js";
+import { MUJ, clubFile, contrasts, dispatch, links, tracks } from "./data.js";
 
 const pad = (i) => String(i + 1).padStart(2, "0");
-
-/** Editors can change the hero description and the ticker from the admin page. */
-function useHomeContent() {
-  const [content, setContent] = useState(fallbackContent.home);
-  useEffect(() => {
-    let active = true;
-    async function refresh() {
-      if (document.hidden) return;
-      const result = await getPageContent("home");
-      if (active && result) setContent(result);
-    }
-    refresh();
-    document.addEventListener("visibilitychange", refresh);
-    const timer = import.meta.env.VITE_API_URL
-      ? setInterval(refresh, 30000)
-      : null;
-    return () => {
-      active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, []);
-  return content;
-}
-
-function Boot() {
-  const [phase, setPhase] = useState(() => {
-    try {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        return "done";
-      return sessionStorage.getItem("nx-boot") ? "done" : "run";
-    } catch {
-      return "done";
-    }
-  });
-  const countRef = useRef(null);
-
-  useEffect(() => {
-    if (phase !== "run") return;
-    try {
-      sessionStorage.setItem("nx-boot", "1");
-    } catch {
-      /* storage unavailable */
-    }
-    const start = performance.now();
-    let raf;
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / 1100);
-      if (countRef.current)
-        countRef.current.textContent = String(Math.round(p * 100)).padStart(
-          3,
-          "0",
-        );
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setPhase("leave");
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== "leave") return;
-    const t = setTimeout(() => setPhase("done"), 700);
-    return () => clearTimeout(t);
-  }, [phase]);
-
-  if (phase === "done") return null;
-  return (
-    <div
-      className={"nx-boot" + (phase === "leave" ? " is-leaving" : "")}
-      aria-hidden="true"
-      onClick={() => setPhase("leave")}
-    >
-      <div className="nx-boot-row nx-mono">
-        <span>Nexus // ground segment</span>
-        <span>Establishing uplink</span>
-      </div>
-      <div className="nx-boot-count">
-        <span ref={countRef}>000</span>
-        <small>%</small>
-      </div>
-      <div className="nx-boot-bar">
-        <i />
-      </div>
-      <div className="nx-boot-row nx-mono">
-        <span>
-          {MUJ.lat}° N · {MUJ.lon}° E
-        </span>
-        <span>Research · Space · Technology</span>
-      </div>
-    </div>
-  );
-}
 
 /* Callouts on the satellite render, in the image's own pixels (1536 × 1024). */
 /* Callouts on the satellite render, in the image's own pixels (1536 × 1024).
@@ -344,7 +245,7 @@ function Hero({ description }) {
           <span className="nx-hero-sep" aria-hidden="true">
             ·
           </span>
-          <Scramble text="Manipal University Jaipur" delay={1500} idle />
+          <Scramble text="Manipal University Jaipur" delay={1500} />
         </h1>
         <p className="nx-hero-desc">{description}</p>
         <div className="nx-actions">
@@ -356,33 +257,10 @@ function Hero({ description }) {
           </Link>
         </div>
       </div>
-      <a className="nx-scrollcue nx-mono" href="#nx-orbit">
+      <JumpLink className="nx-scrollcue nx-mono" to="nx-campus">
         Scroll to orbit <span aria-hidden="true">↓</span>
-      </a>
+      </JumpLink>
     </section>
-  );
-}
-
-function Ticker({ items }) {
-  const list = items.length ? items : fallbackContent.home.items;
-  const row = list.map((t, i) => (
-    <span key={i} className="nx-ticker-item">
-      <i aria-hidden="true">◆</i>
-      {t}
-    </span>
-  ));
-  return (
-    <div className="nx-ticker nx-mono" aria-label="Club updates">
-      <ul className="nx-sr">
-        {list.map((t, i) => (
-          <li key={i}>{t}</li>
-        ))}
-      </ul>
-      <div className="nx-ticker-track" aria-hidden="true">
-        <div>{row}</div>
-        <div>{row}</div>
-      </div>
-    </div>
   );
 }
 
@@ -449,35 +327,6 @@ function Manifesto() {
             Read our story <span aria-hidden="true">→</span>
           </Link>
         </aside>
-      </div>
-    </section>
-  );
-}
-
-function Orbit() {
-  return (
-    <section
-      className="nx-section nx-orbit"
-      id="nx-orbit"
-      aria-labelledby="nx-orbit-title"
-    >
-      <div className="nx-wrap nx-head nx-head-split">
-        <div>
-          <div className="nx-kicker nx-mono" data-reveal>
-            <span>01</span> Taken from orbit
-          </div>
-          <h2 id="nx-orbit-title" data-reveal>
-            The view from 400&nbsp;km<span className="nx-dot">.</span>
-          </h2>
-        </div>
-        <p className="nx-lede" data-reveal>
-          Earth as astronauts on the International Space Station photograph it,
-          India first. This is what a satellite sees. Drag the ring or use the
-          arrows to turn it.
-        </p>
-      </div>
-      <div data-reveal className="nx-orbit-ring">
-        <OrbitRing frames={orbitFrames} />
       </div>
     </section>
   );
@@ -631,9 +480,13 @@ function Station() {
 }
 
 function Dispatch() {
-  const { lead, stories, wire, feature } = dispatch;
+  const { lead, stories, extra, wire, feature } = dispatch;
   return (
-    <section className="nx-paper" aria-labelledby="nx-dispatch-title">
+    <section
+      id="nx-dispatch"
+      className="nx-paper"
+      aria-labelledby="nx-dispatch-title"
+    >
       <div className="nx-wrap">
         <div className="nx-paper-top nx-mono">
           <span>Vol. VI · December 2026</span>
@@ -650,24 +503,34 @@ function Dispatch() {
         </p>
 
         <div className="nx-paper-grid">
-          <article className="nx-lead" data-reveal>
-            <p className="nx-paper-kicker nx-mono">
-              {lead.kicker} · {lead.date}
-            </p>
-            <h3>{lead.title}</h3>
-            <figure className="nx-halftone nx-lead-fig">
-              <img src={lead.image} alt={lead.imageAlt} loading="lazy" />
-            </figure>
-            <p className="nx-dropcap">{lead.body}</p>
-            <dl className="nx-facts">
-              {lead.facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="nx-mono">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
+          <div className="nx-paper-main">
+            <article className="nx-lead" data-reveal>
+              <p className="nx-paper-kicker nx-mono">
+                {lead.kicker} · {lead.date}
+              </p>
+              <h3>{lead.title}</h3>
+              <figure className="nx-halftone nx-lead-fig">
+                <img src={lead.image} alt={lead.imageAlt} loading="lazy" />
+              </figure>
+              <p className="nx-dropcap">{lead.body}</p>
+              <dl className="nx-facts">
+                {lead.facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="nx-mono">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+            <article className="nx-paper-extra" data-reveal>
+              <figure className="nx-halftone">
+                <img src={extra.image} alt={extra.imageAlt} loading="lazy" />
+              </figure>
+              <p className="nx-paper-kicker nx-mono">{extra.kicker}</p>
+              <h3>{extra.title}</h3>
+              <p>{extra.body}</p>
+            </article>
+          </div>
 
           <div className="nx-paper-col">
             {stories.map((s) => (
@@ -781,7 +644,8 @@ function Join() {
 
 export default function HomePage() {
   const rootRef = useRef(null);
-  const content = useHomeContent();
+  // Editors can change the hero description and the ticker.
+  const { content } = usePageContent("home");
   useReveal(rootRef);
 
   useEffect(() => {
@@ -794,12 +658,11 @@ export default function HomePage() {
 
   return (
     <div className="nx-home" ref={rootRef}>
-      <Boot />
       <HomeHeader />
       <main id="nx-main" tabIndex={-1}>
         <Hero description={content.description} />
         <Ticker items={content.items} />
-        <Orbit />
+        <Campus next="nx-brief" />
         <Manifesto />
         <Tracks />
         <Contrast />
