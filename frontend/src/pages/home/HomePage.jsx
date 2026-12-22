@@ -678,7 +678,7 @@ function Dispatch() {
         </div>
 
         <article className="nx-paper-wide" data-reveal>
-          <figure>
+          <figure className="nx-halftone">
             <img src={wide.image} alt={wide.imageAlt} loading="lazy" />
           </figure>
           <div>

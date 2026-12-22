@@ -2245,8 +2245,12 @@ a.nx-tick:hover .nx-tick-go {
 
 .nx-paper-wide img {
   display: block;
-  width: 100%;
   height: auto;
+}
+
+/* Zooming would cut off the logos at the edges of the banner. */
+.nx-paper-wide .nx-halftone:hover img {
+  transform: none;
 }
 
 .nx-paper-wide h3 {
