@@ -193,14 +193,10 @@ export const dispatch = {
       imageAlt: "Sherlock Holmes: A Tech Mystery event poster",
     },
   ],
-  wide: {
+  extra: {
     kicker: "Nexus × LearnIT · 7 Feb 2026",
     title: "Design-A-Thon",
-    body: "Nexus and LearnIT put Manipal University Jaipur’s designers to the test, powered by Unstop.",
-    facts: [
-      ["Prize pool", "₹1 lakh"],
-      ["Powered by", "Unstop"],
-    ],
+    body: "A design contest by Nexus and LearnIT, powered by Unstop, with a ₹1 lakh prize pool.",
     image: designAThon,
     imageAlt:
       "Design-A-Thon banner: powered by Unstop, prize pool 1 lakh, 7 February 2026",

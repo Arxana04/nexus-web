@@ -586,7 +586,7 @@ function Station() {
 }
 
 function Dispatch() {
-  const { lead, stories, wide, wire, feature } = dispatch;
+  const { lead, stories, extra, wire, feature } = dispatch;
   return (
     <section
       id="nx-dispatch"
@@ -609,24 +609,34 @@ function Dispatch() {
         </p>
 
         <div className="nx-paper-grid">
-          <article className="nx-lead" data-reveal>
-            <p className="nx-paper-kicker nx-mono">
-              {lead.kicker} · {lead.date}
-            </p>
-            <h3>{lead.title}</h3>
-            <figure className="nx-halftone nx-lead-fig">
-              <img src={lead.image} alt={lead.imageAlt} loading="lazy" />
-            </figure>
-            <p className="nx-dropcap">{lead.body}</p>
-            <dl className="nx-facts">
-              {lead.facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="nx-mono">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
+          <div className="nx-paper-main">
+            <article className="nx-lead" data-reveal>
+              <p className="nx-paper-kicker nx-mono">
+                {lead.kicker} · {lead.date}
+              </p>
+              <h3>{lead.title}</h3>
+              <figure className="nx-halftone nx-lead-fig">
+                <img src={lead.image} alt={lead.imageAlt} loading="lazy" />
+              </figure>
+              <p className="nx-dropcap">{lead.body}</p>
+              <dl className="nx-facts">
+                {lead.facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="nx-mono">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+            <article className="nx-paper-extra" data-reveal>
+              <figure className="nx-halftone">
+                <img src={extra.image} alt={extra.imageAlt} loading="lazy" />
+              </figure>
+              <p className="nx-paper-kicker nx-mono">{extra.kicker}</p>
+              <h3>{extra.title}</h3>
+              <p>{extra.body}</p>
+            </article>
+          </div>
 
           <div className="nx-paper-col">
             {stories.map((s) => (
@@ -676,25 +686,6 @@ function Dispatch() {
             </div>
           </aside>
         </div>
-
-        <article className="nx-paper-wide" data-reveal>
-          <figure className="nx-halftone">
-            <img src={wide.image} alt={wide.imageAlt} loading="lazy" />
-          </figure>
-          <div>
-            <p className="nx-paper-kicker nx-mono">{wide.kicker}</p>
-            <h3>{wide.title}</h3>
-            <p>{wide.body}</p>
-            <dl className="nx-facts">
-              {wide.facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="nx-mono">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </article>
       </div>
     </section>
   );

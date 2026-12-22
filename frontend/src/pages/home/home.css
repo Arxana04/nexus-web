@@ -2233,43 +2233,45 @@ a.nx-tick:hover .nx-tick-go {
   font-size: 10.5px;
 }
 
-.nx-paper-wide {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  gap: clamp(20px, 3vw, 44px);
-  align-items: center;
-  margin-top: 36px;
-  padding-top: 36px;
+/* Larger posters keep the middle column level with its neighbours. */
+@media (min-width: 1300px) {
+  .nx-paper-col .nx-story {
+    grid-template-columns: 184px 1fr;
+  }
+}
+
+.nx-paper-extra {
+  margin-top: 24px;
+  padding-top: 24px;
   border-top: 1px solid var(--ink);
 }
 
-.nx-paper-wide img {
+.nx-paper-extra .nx-paper-kicker {
+  margin-top: 14px;
+}
+
+.nx-paper-extra h3 {
+  margin: 6px 0 8px;
+  font-family: var(--f-serif);
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.nx-paper-extra p:not(.nx-paper-kicker) {
+  color: #2d2f35;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.nx-paper-extra img {
   display: block;
   height: auto;
 }
 
 /* Zooming would cut off the logos at the edges of the banner. */
-.nx-paper-wide .nx-halftone:hover img {
+.nx-paper-extra .nx-halftone:hover img {
   transform: none;
-}
-
-.nx-paper-wide h3 {
-  margin: 8px 0 14px;
-  font-family: var(--f-serif);
-  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-}
-
-.nx-paper-wide .nx-facts {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-@media (max-width: 900px) {
-  .nx-paper-wide {
-    grid-template-columns: 1fr;
-  }
 }
 
 .nx-wire {
