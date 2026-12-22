@@ -3,23 +3,18 @@ import amongUs from "../pages/home/assets/events/among-us.webp";
 import sherlock from "../pages/home/assets/events/sherlock.webp";
 import upsideDown from "../pages/home/assets/events/upside-down-banner.webp";
 
-const portraits = import.meta.glob(
-  "../pages/team/assets/portraits/*.{webp,jpg}",
-  {
-    eager: true,
-    import: "default",
-    query: "?url",
-  },
-);
+const portraits = import.meta.glob("../pages/team/assets/portraits/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
 
-/** Stock portraits: Pexels photo IDs and legacy JPEG filenames. */
+/** Stock portraits (Pexels licence, file name = photo id) until real ones. */
 const people = (group, entries) =>
   entries.map(([name, role, photo]) => [
     name,
     { role, group, placeholder: true },
-    portraits[
-      `../pages/team/assets/portraits/${typeof photo === "number" ? photo + ".webp" : photo}`
-    ],
+    portraits[`../pages/team/assets/portraits/${photo}.webp`],
   ]);
 const finance = "Finance and Registration & Sponsorship and Curation";
 const web = "Junior web team";
@@ -31,8 +26,8 @@ const roster = [
     ["Renesh Balaji Lachireddy", "Technical Secretary", 20139590],
     ["Maulik Sharma", "General Secretary", 4962580],
     ["Eeshaan Singh", "Managing Director", 33261949],
-    ["Shrikar Chennamsetty", "Events Director", "men-46.jpg"],
-    ["Saket Sharma", "Creative Director", "men-75.jpg"],
+    ["Shrikar Chennamsetty", "Events Director", 32836590],
+    ["Saket Sharma", "Creative Director", 37556617],
     ["Rahul Kumawat", "Treasurer", 26872232],
   ]),
   ...people("core", [
@@ -63,7 +58,7 @@ const roster = [
     ["Mahi Patni", web, 31241969],
     ["Rashmi Raj", web, 30797803],
     ["Aditya Goyal", web, 7580761],
-    ["Vivan Bhardwaj", web, "men-32.jpg"],
+    ["Vivan Bhardwaj", web, 5715795],
     ["Lakshya Agarwal", web, 20604359],
   ]),
 ];

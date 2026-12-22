@@ -108,7 +108,7 @@ export default function TeamPage() {
       <PageHero
         page="team"
         label="Crew manifest"
-        title={content.title === "Team" ? "Meet the Team" : content.title}
+        title={content.title}
         description={content.description}
         readout={[
           "On board",
@@ -217,8 +217,8 @@ export default function TeamPage() {
 
       {people.some(({ placeholder }) => placeholder) && (
         <p className="nx-wrap nx-stand-in">
-          Stock portraits from Pexels and Random User are shown until members
-          add their own.
+          Some portraits on this page are stock photos from Pexels, shown until
+          members add their own.
         </p>
       )}
     </>

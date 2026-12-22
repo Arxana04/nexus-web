@@ -94,6 +94,7 @@
   left: 14px;
   color: #fff;
   font-size: 10px;
+  pointer-events: none;
 }
 
 /* Keeps the number readable on a bright photo. */
@@ -103,6 +104,7 @@
   height: 72px;
   content: "";
   background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
+  pointer-events: none;
 }
 
 .nx-leader h3 {
@@ -657,10 +659,11 @@
   height: 100%;
 }
 
+/* The colour copy sits on the grey one and grows from the cursor. */
 @property --nx-color-radius {
   syntax: "<percentage>";
   inherits: false;
-  initial-value: 16%;
+  initial-value: -5%;
 }
 
 .nx-portrait img:first-child {
@@ -673,26 +676,27 @@
   pointer-events: none;
   filter: none;
   opacity: 0;
+  transition: opacity 180ms ease;
 }
 
 .nx-portrait:is(:hover, :active) .nx-portrait-color {
   opacity: 1;
-  transition: opacity 180ms ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nx-portrait:is(:hover, :active) .nx-portrait-color {
+  .nx-portrait .nx-portrait-color {
+    --nx-color-radius: -5%;
+
+    opacity: 1;
     mask-image: radial-gradient(
       circle farthest-corner at var(--spot-x, 50%) var(--spot-y, 50%),
       black calc(var(--nx-color-radius) - 5%),
       transparent calc(var(--nx-color-radius) + 5%)
     );
-    animation: portrait-ripple 720ms ease-in-out forwards;
+    transition: --nx-color-radius 720ms ease-in-out;
   }
-}
 
-@keyframes portrait-ripple {
-  to {
+  .nx-portrait:is(:hover, :active) .nx-portrait-color {
     --nx-color-radius: 106%;
   }
 }
