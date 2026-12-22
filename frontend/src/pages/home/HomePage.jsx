@@ -7,7 +7,6 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./home.css";
-import { fallbackContent } from "../../lib/content.js";
 import { usePageContent } from "../../lib/usePageContent.js";
 import earthLimb from "./assets/earth-limb.webp";
 import GroundStation from "./components/GroundStation.jsx";
@@ -17,6 +16,7 @@ import EarthHorizon from "./components/EarthHorizon.jsx";
 import LogoMatrix from "./components/LogoMatrix.jsx";
 import OrbitRing from "./components/OrbitRing.jsx";
 import Starfield from "./components/Starfield.jsx";
+import Ticker from "./components/Ticker.jsx";
 import Wordmark from "./components/Wordmark.jsx";
 import { IstClock, Scramble, useReveal } from "./components/fx.jsx";
 import {
@@ -322,7 +322,7 @@ function Hero({ description }) {
           <span className="nx-hero-sep" aria-hidden="true">
             ·
           </span>
-          <Scramble text="Manipal University Jaipur" delay={1500} idle />
+          <Scramble text="Manipal University Jaipur" delay={1500} />
         </h1>
         <p className="nx-hero-desc">{description}</p>
         <div className="nx-actions">
@@ -338,29 +338,6 @@ function Hero({ description }) {
         Scroll to orbit <span aria-hidden="true">↓</span>
       </JumpLink>
     </section>
-  );
-}
-
-function Ticker({ items }) {
-  const list = items.length ? items : fallbackContent.home.items;
-  const row = list.map((t, i) => (
-    <span key={i} className="nx-ticker-item">
-      <i aria-hidden="true">◆</i>
-      {t}
-    </span>
-  ));
-  return (
-    <div className="nx-ticker nx-mono" aria-label="Club updates">
-      <ul className="nx-sr">
-        {list.map((t, i) => (
-          <li key={i}>{t}</li>
-        ))}
-      </ul>
-      <div className="nx-ticker-track" aria-hidden="true">
-        <div>{row}</div>
-        <div>{row}</div>
-      </div>
-    </div>
   );
 }
 
@@ -609,9 +586,13 @@ function Station() {
 }
 
 function Dispatch() {
-  const { lead, stories, wire, feature } = dispatch;
+  const { lead, stories, wide, wire, feature } = dispatch;
   return (
-    <section className="nx-paper" aria-labelledby="nx-dispatch-title">
+    <section
+      id="nx-dispatch"
+      className="nx-paper"
+      aria-labelledby="nx-dispatch-title"
+    >
       <div className="nx-wrap">
         <div className="nx-paper-top nx-mono">
           <span>Vol. VI · December 2026</span>
@@ -695,6 +676,25 @@ function Dispatch() {
             </div>
           </aside>
         </div>
+
+        <article className="nx-paper-wide" data-reveal>
+          <figure>
+            <img src={wide.image} alt={wide.imageAlt} loading="lazy" />
+          </figure>
+          <div>
+            <p className="nx-paper-kicker nx-mono">{wide.kicker}</p>
+            <h3>{wide.title}</h3>
+            <p>{wide.body}</p>
+            <dl className="nx-facts">
+              {wide.facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="nx-mono">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </article>
       </div>
     </section>
   );

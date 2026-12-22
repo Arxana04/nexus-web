@@ -77,7 +77,7 @@ void main(){
 
   vec3 tint=L.a>.01?L.rgb:vec3(.6,.8,1.);
   tint=mix(tint,vec3(.2,.8,1.),(1.-settle)*.85);
-  vec3 col=g*tint*(.45+.85*cover)*step(.001,settle);
+  vec3 col=min(g*1.7,1.)*tint*(.45+.75*cover)*step(.001,settle);
 
   float dotm=1.-smoothstep(.05,.13,length(cuv-.5));
   float wave=.5+.5*sin(cid.x*.13+cid.y*.09-uTime*.7);
@@ -88,6 +88,8 @@ void main(){
 
   vec4 crisp=logoAt(frag-(frag-uMouse)*lens*.32);
   float reveal=smoothstep(.15,.9,lens)*.92*settle;
+  // A solid base under the glyphs keeps the letterforms sharp.
+  col=max(col,crisp.rgb*crisp.a*.5*settle);
   col=mix(col,crisp.rgb*crisp.a,reveal*step(.01,crisp.a));
 
   float a=clamp(max(col.r,max(col.g,col.b)),0.,1.);
@@ -153,7 +155,7 @@ export default function LogoMatrix({
   onStatus,
   src = wordmarkUrl,
   aspect = 1336 / 194,
-  cols = 170,
+  cols = 210,
 }) {
   const canvasRef = useRef(null);
   const statusRef = useRef(onStatus);
@@ -238,8 +240,8 @@ export default function LogoMatrix({
     function layout() {
       const hb = host.getBoundingClientRect();
       const sb = slot.getBoundingClientRect();
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-      const budget = 2.6e6;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const budget = 3.4e6;
       if (hb.width * hb.height * dpr * dpr > budget)
         dpr = Math.max(1, Math.sqrt(budget / (hb.width * hb.height)));
       state.dpr = dpr;

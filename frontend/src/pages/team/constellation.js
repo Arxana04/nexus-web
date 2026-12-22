@@ -40,6 +40,7 @@ import {
   MathUtils,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { createPace } from "../home/lib/pace.js";
 
 /*
  * Nine satellites, one per committee, over a photographic Earth.
@@ -516,7 +517,8 @@ export async function createConstellation({
     alpha: true,
     powerPreference: "high-performance",
   });
-  let ratio = Math.min(devicePixelRatio, small ? 1.75 : 2);
+  const pace = createPace();
+  const ratio = Math.min(devicePixelRatio, small ? 1.75 : 2);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -921,7 +923,6 @@ export async function createConstellation({
   let last = 0;
   let clock = 0;
   let visible = false;
-  let slow = 0;
 
   function step(dt) {
     clock += dt;
@@ -963,9 +964,9 @@ export async function createConstellation({
   function resize() {
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
-    renderer.setPixelRatio(ratio);
+    renderer.setPixelRatio(ratio * pace.quality);
     renderer.setSize(width, height, false);
-    scale.value = ratio;
+    scale.value = ratio * pace.quality;
     camera.aspect = width / height;
     // Narrow screens need a wider lens to keep the arrays in the frame.
     camera.fov = camera.aspect < 0.95 ? 42 : 34;
@@ -978,15 +979,9 @@ export async function createConstellation({
   function loop(now) {
     frame = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
-    // Trade sharpness for speed on slower graphics.
-    if (last && now - last > 24) slow++;
-    else slow = Math.max(0, slow - 0.5);
     last = now;
-    if (slow > 40 && ratio > 1) {
-      ratio = Math.max(1, ratio - 0.4);
-      slow = 0;
-      resize();
-    }
+    // Trade sharpness for speed on slower graphics.
+    if (pace(now)) resize();
     step(dt);
   }
   function wake() {

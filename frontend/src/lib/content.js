@@ -54,12 +54,12 @@ const roster = [
     ["Kaustav", "Web Development", 7580940],
   ]),
   ...people("web", [
-    ["Jatin Pandey", web, 20604359],
+    ["Jatin Pandey", web, 38889922],
     ["Mahi Patni", web, 31241969],
     ["Rashmi Raj", web, 30797803],
     ["Aditya Goyal", web, 7580761],
     ["Vivan Bhardwaj", web, 30181294],
-    ["Lakshya Agarwal", web, 38889922],
+    ["Lakshya Agarwal", web, 20604359],
   ]),
 ];
 

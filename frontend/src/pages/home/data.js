@@ -15,6 +15,7 @@ import nile from "./assets/eo/nile.webp";
 import palkStrait from "./assets/eo/palk-strait.webp";
 import redSea from "./assets/eo/red-sea.webp";
 import amongUs from "./assets/events/among-us.webp";
+import designAThon from "./assets/events/design-a-thon.webp";
 import sherlock from "./assets/events/sherlock.webp";
 import techideate from "./assets/events/techideate.webp";
 import upsideDown from "./assets/events/upside-down-banner.webp";
@@ -192,6 +193,18 @@ export const dispatch = {
       imageAlt: "Sherlock Holmes: A Tech Mystery event poster",
     },
   ],
+  wide: {
+    kicker: "Nexus × LearnIT · 7 Feb 2026",
+    title: "Design-A-Thon",
+    body: "Nexus and LearnIT put Manipal University Jaipur’s designers to the test, powered by Unstop.",
+    facts: [
+      ["Prize pool", "₹1 lakh"],
+      ["Powered by", "Unstop"],
+    ],
+    image: designAThon,
+    imageAlt:
+      "Design-A-Thon banner: powered by Unstop, prize pool 1 lakh, 7 February 2026",
+  },
   wire: [
     ["Dec", "That’s a wrap on the treasure hunt. Something bigger is waiting."],
     ["Nov", "Case closed. Mystery solved. Memories unlocked."],
