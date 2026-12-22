@@ -50,7 +50,7 @@ const roster = [
     ["Anwesha", "Graphic Design", 8101969],
     ["Kaustav Paul", "Web Development", 20139530],
     ["Shaaz Adil", "Web Development", 19746166],
-    ["Kaustav", "Web Development", 7580940],
+    ["Kaustav Halder", "Web Development", 7580940],
   ]),
   ...people("web", [
     ["Jatin Pandey", web, 38889922],
