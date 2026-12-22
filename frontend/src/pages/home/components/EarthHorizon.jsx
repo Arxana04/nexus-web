@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { canDraw3d } from "../../../lib/graphics.js";
 import { createPace } from "../lib/pace.js";
 import cloudLarge from "../assets/earth/hero-cloud-3k.webp";
 import cloudSmall from "../assets/earth/hero-cloud-1k.webp";
@@ -201,6 +202,10 @@ export default function EarthHorizon({ hostRef, limb = 0.64, onStatus }) {
     const canvas = canvasRef.current;
     const host = hostRef.current;
     if (!canvas || !host) return;
+    if (!canDraw3d()) {
+      statusRef.current?.("failed");
+      return;
+    }
     const gl = canvas.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,

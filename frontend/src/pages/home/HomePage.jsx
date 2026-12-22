@@ -9,6 +9,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./home.css";
 import { usePageContent } from "../../lib/usePageContent.js";
 import earthLimb from "./assets/earth-limb.webp";
+import earthStill from "./assets/earth/hero-still.webp";
 import GroundStation from "./components/GroundStation.jsx";
 import HomeHeader from "./components/HomeHeader.jsx";
 import satellite from "./assets/satellite.webp";
@@ -197,7 +198,7 @@ function Hero({ description }) {
       <Starfield hostRef={heroRef} />
       <EarthHorizon hostRef={heroRef} limb={limb} onStatus={setEarth} />
       {earth === "failed" && (
-        <img className="nx-earth-fallback" src={earthLimb} alt="" />
+        <img className="nx-earth-fallback" src={earthStill} alt="" />
       )}
       <div className="nx-hero-grid" aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (

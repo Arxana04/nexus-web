@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canDraw3d } from "../../../lib/graphics.js";
 import { LAND_BITS, LAND_H, LAND_W } from "../lib/landmask.js";
 import { MUJ } from "../data.js";
 import cloudLarge from "../assets/earth/globe-cloud-3k.webp";
@@ -160,7 +161,7 @@ export default function GroundStation() {
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        if (navigator.connection?.saveData) return;
+        if (navigator.connection?.saveData || !canDraw3d()) return;
         try {
           const { createGlobe } = await import("../lib/globe.js");
           if (stop.signal.aborted) return;

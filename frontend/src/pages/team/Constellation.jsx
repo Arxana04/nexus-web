@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canDraw3d } from "../../lib/graphics.js";
 import cloudLarge from "./assets/earth/cloud-2k.webp";
 import cloudSmall from "./assets/earth/cloud-1k.webp";
 import dayLarge from "./assets/earth/day-3k.webp";
@@ -36,14 +37,15 @@ export default function Constellation({ active, onSelect }) {
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        if (navigator.connection?.saveData) return;
+        if (navigator.connection?.saveData || !canDraw3d()) return;
         try {
           const { createConstellation } = await import("./constellation.js");
           if (stop.signal.aborted) return;
           const small = innerWidth < 900;
           const made = await createConstellation({
             host: host.current,
-            labels: labels.current,
+            // A copy: React empties the refs just before the scene stops.
+            labels: [...labels.current],
             teams: committees,
             links,
             active: latest.current.active,
